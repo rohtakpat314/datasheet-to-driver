@@ -97,6 +97,15 @@ def test_candidate_pages_pick_register_map_and_neighbours():
     assert 1 not in chosen and 40 not in chosen
 
 
+def test_candidate_pages_include_bus_timing_table():
+    # Like BME280 page 37: the max SPI clock sits in a timing table with no
+    # register content at all.
+    pages = [Page(n, "Typical performance characteristics.") for n in range(1, 21)]
+    pages[14].text = ("SPI timings\nTable 34: SPI timings\nParameter Symbol Condition Min Typ Max Unit\n"
+                      "SPI clock input frequency F_spi 0 10 MHz\nSCK low pulse T_low_sck 20 ns")
+    assert 15 in candidate_pages(pages)
+
+
 def test_candidate_pages_fill_one_page_gaps():
     # Like the BME280 datasheet: the field table for a register sits on a page
     # whose own score is low, between two chosen pages.
