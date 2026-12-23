@@ -23,6 +23,7 @@ d2d build bme280              # uses the included register map: no API key neede
 d2d report                    # opens the register maps with datasheet quotes and page links
 ```
 
+On Windows you can skip activating and run `.\d2d build bme280` from the project folder.
 Needs Python 3.10+ and [Icarus Verilog](https://bleyer.org/icarus/) (`brew install icarus-verilog`,
 `apt install iverilog`). The FPGA tools install with pip.
 
