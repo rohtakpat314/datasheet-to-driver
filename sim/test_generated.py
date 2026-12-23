@@ -100,6 +100,16 @@ async def test_generated_driver(dut):
             assert model.regs[op.addr] == op.arg, f"0x{op.addr:02X} = 0x{model.regs[op.addr]:02X}"
     dut._log.info(f"{spec.chip}: {len(want)} UART lines matched, {len(model.writes)} writes, no violations")
 
+    if spec.chip.upper() == "ADXL345":
+        sys.path.insert(0, str(ROOT / "host"))
+        from adxl345_decode import Decoder as AccelDecoder
+        dec = AccelDecoder()
+        samples = [s for s in (dec.feed(l) for l in rx.lines) if s]
+        assert dec.devid == 0xE5 and len(samples) >= 2
+        assert samples[0].z_g == 1.0
+        dut._log.info(f"decoded x={samples[0].x_g:+.3f} g, y={samples[0].y_g:+.3f} g, "
+                      f"z={samples[0].z_g:+.3f} g from the generated SPI driver")
+
     if spec.chip.upper() == "BME280":
         sys.path.insert(0, str(ROOT / "host"))
         from bme280_decode import Decoder
