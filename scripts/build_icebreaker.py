@@ -55,7 +55,7 @@ def run(step: str, cmd: list[str], log: Path) -> None:
     with log.open("w") as f:
         result = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=OUT)
     if result.returncode != 0:
-        print(log.read_text()[-3000:])
+        print(log.read_text(encoding="utf-8")[-3000:])
         sys.exit(f"[{step}] failed (exit {result.returncode}); full log: {log}")
 
 
@@ -75,7 +75,7 @@ def main() -> int:
         rom = ROOT / "generated" / chip / f"{chip}_program.sv"
         if not rom.exists():
             sys.exit(f"{rom} not found: run  python -m gen drivers/{chip}.json")
-        bus = json.loads((ROOT / "drivers" / f"{chip}.json").read_text())["bus"]
+        bus = json.loads((ROOT / "drivers" / f"{chip}.json").read_text(encoding="utf-8"))["bus"]
         defines = f"-DSENSOR_PROGRAM={chip}_program "
         if bus == "spi":
             sources = SPI_SOURCES + [rom, ROOT / "generated" / chip / f"{chip}_system.sv",
@@ -84,7 +84,7 @@ def main() -> int:
             top, pcf_src = "top_icebreaker_spi", PCF_SPI
         else:
             sources[sources.index(RTL / "programs" / "bme280_program.sv")] = rom
-            spec = json.loads((ROOT / "drivers" / f"{chip}.json").read_text())
+            spec = json.loads((ROOT / "drivers" / f"{chip}.json").read_text(encoding="utf-8"))
             if spec.get("i2c_address"):
                 defines += f"-DSENSOR_I2C_ADDR={int(spec['i2c_address'], 16)} "
         OUT = ROOT / "build" / f"icebreaker_{chip}_generated"
@@ -98,7 +98,7 @@ def main() -> int:
 
     # The WebAssembly tools only see files under their working directory.
     pcf = OUT / pcf_src.name
-    pcf.write_text(pcf_src.read_text())
+    pcf.write_text(pcf_src.read_text(encoding="utf-8"), encoding="utf-8")
 
     files = " ".join(f'"{p.as_posix()}"' for p in sources)
     run("yosys", [tool("yosys"), "-p",
@@ -110,7 +110,7 @@ def main() -> int:
         OUT / "nextpnr.log")
     run("icepack", [tool("icepack"), asc.name, bin_out.name], OUT / "icepack.log")
 
-    rep = json.loads(report.read_text())
+    rep = json.loads(report.read_text(encoding="utf-8"))
     lc = rep["utilization"]["ICESTORM_LC"]
     io = rep["utilization"]["SB_IO"]
     lut_pct = 100.0 * lc["used"] / lc["available"]

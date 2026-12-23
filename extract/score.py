@@ -55,7 +55,7 @@ class Score:
 
 
 def load_reference(path: Path) -> dict:
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def score(ir: RegisterMap, ref: dict) -> Score:

@@ -47,7 +47,7 @@ class RegMap:
 
     @classmethod
     def load(cls, path: Path, strict: bool = True) -> "RegMap":
-        return cls(RegisterMap.model_validate_json(Path(path).read_text()), strict=strict)
+        return cls(RegisterMap.model_validate_json(Path(path).read_text(encoding="utf-8")), strict=strict)
 
     @property
     def chip(self) -> str:

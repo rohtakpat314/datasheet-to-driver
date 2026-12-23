@@ -135,9 +135,9 @@ def write_report(root: Path, out: Path) -> Path:
         if ir_path.name.endswith(".report.json"):
             continue
         c = ir_path.stem
-        ir = json.loads(ir_path.read_text())
+        ir = json.loads(ir_path.read_text(encoding="utf-8"))
         rp = root / "ir" / f"{c}.report.json"
-        report = json.loads(rp.read_text()) if rp.exists() else {}
+        report = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {}
         sc = None
         ref = root / "references" / f"{c}.json"
         if ref.exists():

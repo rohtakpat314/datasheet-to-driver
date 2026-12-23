@@ -66,7 +66,7 @@ class DriverSpec(BaseModel):
 
     @classmethod
     def load(cls, path: Path) -> "DriverSpec":
-        return cls.model_validate_json(Path(path).read_text())
+        return cls.model_validate_json(Path(path).read_text(encoding="utf-8"))
 
     def ir_path(self, spec_path: Path) -> Path:
         return (Path(spec_path).parent / self.ir).resolve()

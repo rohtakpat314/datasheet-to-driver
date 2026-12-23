@@ -148,7 +148,7 @@ def cmd_build(args) -> int:
     print(f"{BOLD}d2d build {chip}{END}")
 
     step(1, total, "Register map")
-    is_stand_in = ir.exists() and "STAND-IN" in ir.read_text()
+    is_stand_in = ir.exists() and "STAND-IN" in ir.read_text(encoding="utf-8")
     if ir.exists() and not args.re_extract and not is_stand_in:
         ok(f"using {ir.relative_to(ROOT)} (add --re-extract to call Claude again)")
     else:
@@ -243,7 +243,7 @@ def cmd_list(_args) -> int:
     for p in sorted((ROOT / "ir").glob("*.json")):
         if p.name.endswith(".report.json"):
             continue
-        ir = json.loads(p.read_text())
+        ir = json.loads(p.read_text(encoding="utf-8"))
         spec = "spec" if (ROOT / "drivers" / p.name).exists() else "no spec yet"
         print(f"  {ir['chip']:10s} {ir.get('vendor', ''):20s} {len(ir['registers']):3d} registers  "
               f"{'/'.join(ir['bus']['protocols']).upper():8s} {spec}")

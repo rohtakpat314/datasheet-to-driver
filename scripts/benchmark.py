@@ -33,8 +33,8 @@ def rows() -> list[dict]:
         report_path = ROOT / "ir" / f"{chip}.report.json"
         if not ir_path.exists() or not report_path.exists():
             continue
-        report = json.loads(report_path.read_text())
-        ir = RegisterMap.model_validate_json(ir_path.read_text())
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        ir = RegisterMap.model_validate_json(ir_path.read_text(encoding="utf-8"))
         if any("STAND-IN" in n for n in ir.notes):
             continue
         ref = load_reference(ref_path)

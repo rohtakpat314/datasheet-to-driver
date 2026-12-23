@@ -97,7 +97,7 @@ def test_generated_rom_matches_hand_written(bme):
     """The headline check: the ROM generated from the AI-extracted IR is the
     same program as the one written by hand in phase 1."""
     generated = rom_ops(gen_sv(compile_program(bme_spec(), bme)))
-    hand = rom_ops(HAND_ROM.read_text())
+    hand = rom_ops(HAND_ROM.read_text(encoding="utf-8"))
     assert len(hand) == 9
     assert generated == hand
 

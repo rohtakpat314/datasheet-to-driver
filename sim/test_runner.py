@@ -66,7 +66,7 @@ def test_generated_driver(spec):
     """Simulate the checked-in generated driver for each driver spec."""
     import json
     chip = spec.stem
-    spec_data = json.loads(spec.read_text())
+    spec_data = json.loads(spec.read_text(encoding="utf-8"))
     bus = spec_data["bus"]
     parameters = {}
     if bus == "i2c" and spec_data.get("i2c_address"):

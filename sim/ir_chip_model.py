@@ -31,7 +31,7 @@ class IRRegisters:
     """Register-file behaviour shared by the bus-specific models."""
 
     def _load_ir(self, ir_path: Path, data: dict[int, int] | None) -> dict:
-        ir = json.loads(Path(ir_path).read_text())
+        ir = json.loads(Path(ir_path).read_text(encoding="utf-8"))
         self.chip = ir["chip"]
         self.access: dict[int, str] = {}
         self.write_mask: dict[int, int] = {}
@@ -87,7 +87,7 @@ class IRChipModel(IRRegisters, I2CTarget):
 class IRSPIChipModel(IRRegisters, SPITarget):
     def __init__(self, sclk, mosi, miso, cs_n, *, ir_path: Path, cpol: int, cpha: int,
                  data: dict[int, int] | None = None) -> None:
-        ir = json.loads(Path(ir_path).read_text())
+        ir = json.loads(Path(ir_path).read_text(encoding="utf-8"))
         bus = ir["bus"]
         max_hz = bus.get("spi_max_hz") or 10_000_000
         SPITarget.__init__(self, sclk, mosi, miso, cs_n, cpol, cpha, max_hz)
