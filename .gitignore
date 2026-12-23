@@ -11,3 +11,9 @@ results.xml
 datasheets/*.pdf
 *.result.xml
 *.egg-info/
+
+# Never commit credentials
+.env
+.env.*
+*.key
+*.pem
