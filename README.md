@@ -72,13 +72,13 @@ Then run `.\d2d build mychip` again. This rebuild doesn't call the API.
 - **Every value is checked.** If a quote can't be found in the PDF, the value is flagged.
 - **Mistakes in the spec are caught.** A misspelled register or a value too big for its field is an error, not a broken driver.
 - **It catches datasheet typos.** Claude flagged errors in the Bosch and Analog Devices datasheets.
-- **Limits:** 8-bit registers only for now, and up to 32 steps per driver.
+- **Works with 8- and 16-bit registers**, with either byte order, and up to 256 steps per driver. A broken spec gets a one-line error saying which field is wrong.
 - **Not tried on a real board yet.** Wiring is in [docs/hardware.md](docs/hardware.md).
 
 ## For developers
 
 ```bash
-pytest extract gen host sim    # 82 tests, no API key needed
+pytest extract gen host sim    # 99 tests, no API key needed
 ```
 
 | Folder | What's in it |
