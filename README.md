@@ -6,6 +6,24 @@ datasheet page.
 
 Design review: https://claude.ai/artifact/WpfuP34oSRqf5RAZHdZQK6
 
+## Headline result
+
+From the Bosch BME280 datasheet PDF, with no hand-written addresses or bit
+positions:
+
+| Check | Result |
+| --- | --- |
+| Register map extracted by Claude vs hand-checked reference | 70 / 70 facts correct |
+| Quotes backing each value found in the PDF text | 36 / 36 |
+| Generated program ROM vs the one written by hand in phase 1 | identical, op for op |
+| Generated driver in simulation against an IR-built chip model | all bus traffic as specified, no illegal writes, decodes 25.08 C |
+| iCE40UP5K bitstream from the generated driver | bit-identical to the hand-written build (400 LCs, 50.8 MHz, PR-3 pass) |
+
+```
+datasheets/bme280.pdf --(python -m extract)--> ir/bme280.json
+drivers/bme280.json + ir/bme280.json --(python -m gen)--> generated/bme280/{bme280_program.sv, bme280_regs.h}
+```
+
 ## Status: phase 1, bus cores by hand
 
 Phase 1 builds the hand-written, verified bus masters that generated code plugs
@@ -85,6 +103,30 @@ pages sent, expect very roughly $0.50-$1.50 per datasheet.
 
 Offline tests (no API calls): `.\.venv\Scripts\python.exe -m pytest extract`
 
+## Phase 3: generating drivers from the IR
+
+A driver spec (`drivers/<chip>.json`) says what the driver does using register
+and field names only; every address, bit position and value is resolved from
+the extracted IR, and an unknown name, a read-only target or a value that
+doesn't fit its field is an error.
+
+| Part | File |
+| --- | --- |
+| IR loader, name lookup, field encoding | `gen/regmap.py` |
+| Driver spec and compiler to sequencer ops | `gen/driver.py` |
+| Program ROM generator (SystemVerilog) | `gen/sv_program.py` |
+| C header generator | `gen/c_header.py` |
+| Chip model built from the IR (flags illegal writes) | `sim/ir_chip_model.py` |
+| Spec-driven system test for any generated driver | `sim/test_generated.py` |
+
+```powershell
+.\.venv\Scripts\python.exe -m gen drivers\bme280.json
+.\.venv\Scripts\python.exe scripts\build_icebreaker.py --generated bme280
+```
+
+The checked-in `generated/` files are tested to match a fresh generation, so
+they can't drift from the IR.
+
 ## Hardware bring-up: BME280 on the iCEBreaker
 
 The board design reads the BME280 over I2C and prints every register access over
@@ -156,7 +198,7 @@ py -3.11 -m venv .venv
 ## Run the tests
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest sim host -v
+.\.venv\Scripts\python.exe -m pytest sim host extract gen -v
 ```
 
 `sim/test_system.py` runs the whole board design (minus pins) against the BME280
