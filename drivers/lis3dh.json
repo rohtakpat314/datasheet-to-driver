@@ -1,0 +1,20 @@
+{
+  "chip": "LIS3DH",
+  "ir": "../ir/lis3dh.json",
+  "bus": "i2c",
+  "i2c_address": "0x18",
+  "startup_ms": 20,
+  "init": [
+    {
+      "read": "WHO_AM_I"
+    }
+  ],
+  "loop": [
+    {
+      "read": "OUT_X_L",
+      "through": "OUT_Z_H"
+    }
+  ],
+  "period_ms": 100,
+  "_todo": "Drafted automatically. Add writes to 'init' to configure the chip, e.g. {\"write\": \"<register>\", \"fields\": {\"<field>\": 1}}. Configurable registers: CTRL_REG0, TEMP_CFG_REG, CTRL_REG1, CTRL_REG2, CTRL_REG3, CTRL_REG4, CTRL_REG5, CTRL_REG6, REFERENCE, FIFO_CTRL_REG, INT1_CFG, INT1_THS ..."
+}
