@@ -18,14 +18,15 @@ BME_IR = ROOT / "ir" / "bme280.json"
 BME_SPEC = ROOT / "drivers" / "bme280.json"
 HAND_ROM = ROOT / "rtl" / "programs" / "bme280_program.sv"
 
-ROM_LINE = re.compile(r"(\d+'d\d+|default):\s*op = \{(\w\w), 8'h([0-9A-Fa-f]{2}), 8'([dh])([0-9A-Fa-f]+)\}")
+ROM_LINE = re.compile(r"(\d+'d\d+|default):\s*op = \{(\w\w), (B8|B16), 8'h([0-9A-Fa-f]{2}), "
+                      r"16'([dh])([0-9A-Fa-f]+)\}")
 
 
-def rom_ops(sv: str) -> list[tuple[str, int, int]]:
-    """(kind, addr, arg) for each ROM entry, the default (JUMP) last."""
+def rom_ops(sv: str) -> list[tuple[str, bool, int, int]]:
+    """(kind, wide, addr, arg) for each ROM entry, the default (JUMP) last."""
     out = []
-    for _, kind, addr, base, arg in ROM_LINE.findall(sv):
-        out.append((kind, int(addr, 16), int(arg, 16 if base == "h" else 10)))
+    for _, kind, size, addr, base, arg in ROM_LINE.findall(sv):
+        out.append((kind, size == "B16", int(addr, 16), int(arg, 16 if base == "h" else 10)))
     return out
 
 
@@ -113,7 +114,7 @@ def test_long_reads_and_waits_are_split(bme):
                       init=[ReadStep(read="calib00..calib25", count=300)], period_ms=4)
     ops = compile_program(spec, bme).ops
     waits = [o.arg for o in ops if o.kind == "WT"]
-    assert waits == [255, 245, 1]                       # 2000 ms = 500 units, then the 4 ms period
+    assert waits == [500, 1]                            # 2000 ms = 500 units, then the 4 ms period
     assert [(o.addr, o.arg) for o in ops if o.kind == "RD"] == [(0x88, 255), (0x88 + 255, 45)]
 
 
@@ -143,9 +144,14 @@ def test_wrong_i2c_address_rejected(bme):
 
 
 def test_program_too_long_for_rom(bme):
-    spec = DriverSpec(chip="BME280", ir="x", bus="i2c", init=[WaitStep(wait_ms=4)] * 40)
-    with pytest.raises(RegMapError, match="ROM holds"):
+    spec = DriverSpec(chip="BME280", ir="x", bus="i2c", init=[WaitStep(wait_ms=4)] * 300)
+    with pytest.raises(RegMapError, match="sequencer holds 256"):
         compile_program(spec, bme)
+
+
+def test_long_program_fits_256_steps(bme):
+    spec = DriverSpec(chip="BME280", ir="x", bus="i2c", init=[WaitStep(wait_ms=4)] * 200)
+    assert len(compile_program(spec, bme).ops) == 202   # 200 waits, the 1 s period, the jump
 
 
 # --- SPI bus parameters --------------------------------------------------------
@@ -235,8 +241,61 @@ def test_draft_reads_id_and_data_block(chip, ident, first, last):
     DriverSpec.model_validate(spec)                       # drafts are valid specs
 
 
-def test_16_bit_registers_rejected_with_explanation():
-    rm = RegMap.load(ROOT / "ir" / "tmp117.json")
-    spec = DriverSpec.model_validate(draft_spec(rm, "../ir/tmp117.json"))
-    with pytest.raises(RegMapError, match="16-bit register"):
-        compile_program(spec, rm)
+# --- 16-bit registers -----------------------------------------------------------
+
+TMP_IR = ROOT / "ir" / "tmp117.json"
+
+
+@pytest.fixture(scope="module")
+def tmp() -> RegMap:
+    return RegMap.load(TMP_IR)
+
+
+def tmp_spec(*steps) -> DriverSpec:
+    return DriverSpec(chip="TMP117", ir="x", bus="i2c", i2c_address="0x48", init=list(steps))
+
+
+def test_16_bit_reads_are_wide_ops(tmp):
+    ops = compile_program(tmp_spec(ReadStep(read="Temp_Result"), ReadStep(read="Temp_Result", through="TLow_Limit")),
+                          tmp).ops
+    reads = [(o.addr, o.arg, o.wide) for o in ops if o.kind == "RD"]
+    assert reads == [(0x00, 1, True), (0x00, 4, True)]
+
+
+def test_16_bit_write_packs_fields_across_both_bytes(tmp):
+    # MOD[11:10] = 0b01 (shutdown), CONV[9:7] = 0b100, AVG[6:5] = 0b01
+    ops = compile_program(tmp_spec(WriteStep(write="Configuration", fields={"MOD": 1, "CONV": 4, "AVG": 1})), tmp).ops
+    wr = next(o for o in ops if o.kind == "WR")
+    assert (wr.addr, wr.arg, wr.wide) == (0x01, 0x0620, True)
+    assert "16'h0620" in gen_sv(compile_program(tmp_spec(WriteStep(write="Configuration", value="0x0620")), tmp))
+
+
+def test_16_bit_value_range_checked(tmp):
+    with pytest.raises(RegMapError, match="does not fit in 16 bits"):
+        compile_program(tmp_spec(WriteStep(write="THigh_Limit", value=0x10000)), tmp)
+    with pytest.raises(RegMapError, match="read-only"):
+        compile_program(tmp_spec(WriteStep(write="Temp_Result", value=1)), tmp)
+
+
+def test_mixed_width_read_rejected(tmp):
+    mixed = tmp.ir.model_copy(deep=True)
+    reg = next(r for r in mixed.registers if r.name == "TLow_Limit")
+    reg.width, reg.fields, reg.reset = 8, [], None
+    spec = tmp_spec(ReadStep(read="Temp_Result", through="TLow_Limit"))
+    with pytest.raises(RegMapError, match="mixes 8-bit and 16-bit"):
+        compile_program(spec, RegMap(mixed, strict=False))
+
+
+def test_lsb_first_chips_get_swapped_write_bytes(tmp):
+    lsb = tmp.ir.model_copy(deep=True)
+    lsb.bus.byte_order = "lsb_first"
+    ops = compile_program(tmp_spec(WriteStep(write="THigh_Limit", value="0x1234")), RegMap(lsb)).ops
+    assert next(o for o in ops if o.kind == "WR").arg == 0x3412
+
+
+def test_32_bit_registers_explained(tmp):
+    wide = tmp.ir.model_copy(deep=True)
+    reg = next(r for r in wide.registers if r.name == "THigh_Limit")
+    reg.width, reg.fields, reg.reset = 32, [], None
+    with pytest.raises(RegMapError, match="8- and 16-bit registers"):
+        compile_program(tmp_spec(ReadStep(read="THigh_Limit")), RegMap(wide, strict=False))
