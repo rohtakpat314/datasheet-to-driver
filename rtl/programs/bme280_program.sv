@@ -12,23 +12,24 @@
 `default_nettype none
 
 module bme280_program (
-    input  wire  [4:0]  pc,
-    output logic [17:0] op
+    input  wire  [7:0]  pc,
+    output logic [26:0] op
 );
 
     localparam logic [1:0] WR = 2'd0, RD = 2'd1, WT = 2'd2, JP = 2'd3;
+    localparam logic       B8 = 1'b0;  // 8-bit accesses
 
     always_comb begin
         case (pc)
-            5'd0:    op = {WT, 8'h00, 8'd5};     // power-up settle: 5 units
-            5'd1:    op = {WR, 8'hF2, 8'h01};    // ctrl_hum
-            5'd2:    op = {WR, 8'hF4, 8'h27};    // ctrl_meas
-            5'd3:    op = {RD, 8'hD0, 8'd1};     // chip_id
-            5'd4:    op = {RD, 8'h88, 8'd26};    // calibration block 1
-            5'd5:    op = {RD, 8'hE1, 8'd7};     // calibration block 2
-            5'd6:    op = {RD, 8'hF7, 8'd8};     // raw data   <- loop start
-            5'd7:    op = {WT, 8'h00, 8'd250};   // 250 units (1 s at 4 ms/unit)
-            default: op = {JP, 8'h00, 8'd6};     // back to raw data
+            8'd0:    op = {WT, B8, 8'h00, 16'd5};     // power-up settle: 5 units
+            8'd1:    op = {WR, B8, 8'hF2, 16'h01};    // ctrl_hum
+            8'd2:    op = {WR, B8, 8'hF4, 16'h27};    // ctrl_meas
+            8'd3:    op = {RD, B8, 8'hD0, 16'd1};     // chip_id
+            8'd4:    op = {RD, B8, 8'h88, 16'd26};    // calibration block 1
+            8'd5:    op = {RD, B8, 8'hE1, 16'd7};     // calibration block 2
+            8'd6:    op = {RD, B8, 8'hF7, 16'd8};     // raw data   <- loop start
+            8'd7:    op = {WT, B8, 8'h00, 16'd250};   // 250 units (1 s at 4 ms/unit)
+            default: op = {JP, B8, 8'h00, 16'd6};     // back to raw data
         endcase
     end
 

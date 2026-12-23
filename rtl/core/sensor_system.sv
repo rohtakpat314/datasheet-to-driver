@@ -29,19 +29,20 @@ module sensor_system #(
     output logic err_seen
 );
 
-    logic [4:0]  pc;
-    logic [17:0] op;
-    logic        req, we, ack, err, busy;
-    logic [7:0]  addr, wdata, rdata;
+    logic [7:0]  pc;
+    logic [26:0] op;
+    logic        req, we, wide, ack, err, busy;
+    logic [7:0]  addr;
+    logic [15:0] wdata, rdata;
     logic        tx_valid, tx_ready;
     logic [7:0]  tx_data;
 
     `SENSOR_PROGRAM u_program (.pc(pc), .op(op));
 
-    reg_sequencer #(.PC_W(5), .WAIT_UNIT(WAIT_UNIT)) u_seq (
+    reg_sequencer #(.PC_W(8), .WAIT_UNIT(WAIT_UNIT)) u_seq (
         .clk(clk), .rst(rst),
         .pc(pc), .op(op),
-        .req(req), .we(we), .addr(addr), .wdata(wdata),
+        .req(req), .we(we), .wide(wide), .addr(addr), .wdata(wdata),
         .rdata(rdata), .ack(ack), .err(err),
         .tx_valid(tx_valid), .tx_data(tx_data), .tx_ready(tx_ready),
         .activity(activity), .err_seen(err_seen)
@@ -49,7 +50,7 @@ module sensor_system #(
 
     i2c_reg_master #(.CLK_HZ(CLK_HZ), .I2C_HZ(I2C_HZ), .DEV_ADDR(DEV_ADDR)) u_i2c (
         .clk(clk), .rst(rst),
-        .req(req), .we(we), .addr(addr), .wdata(wdata),
+        .req(req), .we(we), .wide(wide), .addr(addr), .wdata(wdata),
         .rdata(rdata), .ack(ack), .err(err), .busy(busy),
         .scl_i(scl_i), .sda_i(sda_i), .scl_oe(scl_oe), .sda_oe(sda_oe)
     );
