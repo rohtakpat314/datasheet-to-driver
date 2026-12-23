@@ -1,0 +1,12 @@
+.venv/
+build/
+sim_build/
+__pycache__/
+*.pyc
+*.vcd
+*.fst
+results.xml
+.pytest_cache/
+# Vendor datasheets are copyrighted: keep them local
+datasheets/*.pdf
+*.result.xml
