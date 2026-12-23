@@ -1,11 +1,57 @@
-# Datasheet-to-driver generator
+# Datasheet-to-driver
 
-Turns a sensor datasheet PDF into a SystemVerilog bus controller, a cocotb chip
-model, pin constraints and a C header, with every field traceable to its
-datasheet page.
+[![CI](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml/badge.svg)](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml)
+
+**Drop in a sensor datasheet PDF, get a verified FPGA driver.** Claude reads the
+register map (every value backed by a quote checked against the PDF), and
+plain code generates SystemVerilog, a C header, a simulation that proves the
+driver works, and an iCE40 bitstream.
+
+5 datasheets from 5 vendors: **563 / 563 register facts correct**, 383 / 383
+quotes verified, about $0.65 per datasheet. See [BENCHMARK.md](BENCHMARK.md).
+
+## Quick start
+
+```bash
+git clone https://github.com/rohtakpat314/datasheet-to-driver
+cd datasheet-to-driver
+python -m venv .venv
+.venv/Scripts/activate        # macOS/Linux: source .venv/bin/activate
+pip install -e .
+d2d doctor                    # checks everything, tells you how to fix what's missing
+d2d build bme280              # uses the included register map: no API key needed
+d2d report                    # opens the register maps with datasheet quotes and page links
+```
+
+Needs Python 3.10+ and [Icarus Verilog](https://bleyer.org/icarus/) (`brew install icarus-verilog`,
+`apt install iverilog`). The FPGA tools install with pip.
+
+**Your own chip:** put its datasheet in `datasheets/`, sign in to the Claude API
+(`ant auth login`, or set `ANTHROPIC_API_KEY` yourself), then
+
+```bash
+d2d build datasheets/mychip.pdf
+```
+
+That extracts the register map, drafts a driver spec (read the ID register,
+stream the data registers), generates, simulates and builds, and ends with a
+pass/fail summary. To configure the chip, add writes to `drivers/mychip.json`
+by register and field name (the draft lists the configurable registers) and
+run `d2d build mychip` again; no API call the second time.
+
+| Command | What it does |
+| --- | --- |
+| `d2d doctor` | Checks Python, packages, Icarus, FPGA tools and API credentials |
+| `d2d build <pdf or chip>` | Register map, spec, generate, simulate, bitstream |
+| `d2d report` | HTML page per chip: registers, fields, quotes, links into the PDF |
+| `d2d list` | Chips with an extracted register map |
+| `d2d bench` | Accuracy against hand-checked references (BENCHMARK.md) |
+
+Limits today: 8-bit registers (16-bit chips such as the TMP117 get a register
+map and C header, not a driver yet), up to 32 sequencer steps, and fixed
+write/read/wait programs with no branching.
 
 Design review: https://claude.ai/artifact/WpfuP34oSRqf5RAZHdZQK6
-
 ## Headline result
 
 From two vendors' datasheet PDFs, with no hand-written addresses, bit
