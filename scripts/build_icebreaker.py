@@ -30,6 +30,13 @@ SOURCES = [
 ]
 TOP = "top_icebreaker"
 PCF = ROOT / "constraints" / "icebreaker.pcf"
+PCF_SPI = ROOT / "constraints" / "icebreaker_spi.pcf"
+SPI_SOURCES = [
+    RTL / "spi" / "spi_reg_master.sv",
+    RTL / "uart" / "uart_tx.sv",
+    RTL / "core" / "reg_sequencer.sv",
+    RTL / "core" / "spi_sensor_system.sv",
+]
 
 # PDR PR-3: generated controller meets 50 MHz and uses under 15% of LUTs.
 TARGET_FMAX_MHZ = 50.0
@@ -62,29 +69,37 @@ def main() -> int:
     global OUT
     sources = list(SOURCES)
     defines = ""
+    top, pcf_src = TOP, PCF
     if args.generated:
         chip = args.generated.lower()
         rom = ROOT / "generated" / chip / f"{chip}_program.sv"
         if not rom.exists():
             sys.exit(f"{rom} not found: run  python -m gen drivers/{chip}.json")
-        sources[sources.index(RTL / "programs" / "bme280_program.sv")] = rom
+        bus = json.loads((ROOT / "drivers" / f"{chip}.json").read_text())["bus"]
         defines = f"-DSENSOR_PROGRAM={chip}_program "
+        if bus == "spi":
+            sources = SPI_SOURCES + [rom, ROOT / "generated" / chip / f"{chip}_system.sv",
+                                     RTL / "boards" / "icebreaker" / "top_icebreaker_spi.sv"]
+            defines += f"-DSENSOR_SYSTEM={chip}_system "
+            top, pcf_src = "top_icebreaker_spi", PCF_SPI
+        else:
+            sources[sources.index(RTL / "programs" / "bme280_program.sv")] = rom
         OUT = ROOT / "build" / f"icebreaker_{chip}_generated"
-        print(f"Using generated program ROM: {rom.relative_to(ROOT)}")
+        print(f"Using generated {bus.upper()} driver: {rom.parent.relative_to(ROOT)}")
 
     OUT.mkdir(parents=True, exist_ok=True)
-    json_out = OUT / f"{TOP}.json"
-    asc = OUT / f"{TOP}.asc"
-    bin_out = OUT / f"{TOP}.bin"
+    json_out = OUT / f"{top}.json"
+    asc = OUT / f"{top}.asc"
+    bin_out = OUT / f"{top}.bin"
     report = OUT / "nextpnr_report.json"
 
     # The WebAssembly tools only see files under their working directory.
-    pcf = OUT / PCF.name
-    pcf.write_text(PCF.read_text())
+    pcf = OUT / pcf_src.name
+    pcf.write_text(pcf_src.read_text())
 
     files = " ".join(f'"{p.as_posix()}"' for p in sources)
     run("yosys", [tool("yosys"), "-p",
-                  f"read_verilog -sv {defines}{files}; synth_ice40 -top {TOP} -json {json_out.name}"],
+                  f"read_verilog -sv {defines}{files}; synth_ice40 -top {top} -json {json_out.name}"],
         OUT / "yosys.log")
     run("nextpnr", [tool("nextpnr-ice40"), "--up5k", "--package", "sg48",
                     "--json", json_out.name, "--pcf", pcf.name, "--asc", asc.name,
