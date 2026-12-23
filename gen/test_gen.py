@@ -345,3 +345,10 @@ def test_generation_is_deterministic(tmp_path):
         a = {p.name: p.read_bytes() for p in build(spec, tmp_path / "a")}
         b = {p.name: p.read_bytes() for p in build(spec, tmp_path / "b")}
         assert a == b, f"{spec.name}: two runs differ"
+
+
+def test_two_byte_spi_command_rejected(adxl):
+    wide = adxl.ir.model_copy(deep=True)
+    wide.bus.spi_read_bit, wide.bus.spi_multibyte_bit, wide.bus.spi_address_bits = 15, None, 14
+    with pytest.raises(RegMapError, match="wider than one byte"):
+        spi_bus(RegMap(wide, strict=False))

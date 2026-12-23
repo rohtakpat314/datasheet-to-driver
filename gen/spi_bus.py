@@ -41,6 +41,10 @@ def spi_bus(rm: RegMap, mode: int | None = None, spi_hz: int | None = None) -> S
         raise RegMapError(f"{rm.chip}: SPI mode {mode} is not supported (datasheet: {bus.spi_modes})")
     if bus.spi_read_bit is None or bus.spi_read_is_one is None:
         raise RegMapError(f"{rm.chip}: the IR does not give the SPI read/write bit")
+    widest = max([bus.spi_read_bit, bus.spi_multibyte_bit or 0, (bus.spi_address_bits or 1) - 1])
+    if widest > 7:
+        raise RegMapError(f"{rm.chip}: its SPI command is wider than one byte (bit {widest}); "
+                          f"generated SPI drivers support one command byte so far")
 
     rw = 1 << bus.spi_read_bit
     read_flag, write_flag = (rw, 0) if bus.spi_read_is_one else (0, rw)
