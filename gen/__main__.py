@@ -11,7 +11,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import c_header, sv_program
+from . import c_header, spi_bus, sv_program
 from .driver import DriverSpec, compile_program
 from .regmap import RegMap, RegMapError
 
@@ -28,6 +28,9 @@ def build(spec_path: Path, out_root: Path) -> list[Path]:
         out / f"{sv_program.module_name(spec.chip)}.sv": sv_program.generate(prog),
         out / f"{spec.chip.lower()}_regs.h": c_header.generate(rm),
     }
+    if spec.bus == "spi":
+        sb = spi_bus.spi_bus(rm, mode=spec.spi_mode, spi_hz=spec.spi_hz)
+        files[out / f"{spi_bus.system_module_name(spec.chip)}.sv"] = spi_bus.generate_system(rm, sb)
     for path, text in files.items():
         path.write_bytes(text.encode("utf-8"))  # no BOM, LF endings
     return list(files)
