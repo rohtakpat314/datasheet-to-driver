@@ -22,11 +22,13 @@ module uart_tx #(
     logic [3:0]    bits;    // steps left: 10 bits + 1 step that ends the stop bit
     logic [CW-1:0] cnt;
 
-    assign ready = (bits == 4'd0);
+    // ready == (bits == 0), kept as a flop so the sender's handshake logic
+    // starts at a register (timing). It changes on the same edges bits does.
 
     always_ff @(posedge clk) begin
         if (rst) begin
             tx    <= 1'b1;
+            ready <= 1'b1;
             bits  <= 4'd0;
             cnt   <= '0;
             shreg <= '1;
@@ -34,6 +36,7 @@ module uart_tx #(
             if (valid) begin
                 shreg <= {1'b1, data, 1'b0};
                 bits  <= 4'd11;
+                ready <= 1'b0;
                 cnt   <= '0;
             end
         end else if (cnt != '0) begin
@@ -42,6 +45,7 @@ module uart_tx #(
             tx    <= shreg[0];
             shreg <= {1'b1, shreg[9:1]};
             bits  <= bits - 4'd1;
+            ready <= (bits == 4'd1);
             cnt   <= DIV_M1;
         end
     end
