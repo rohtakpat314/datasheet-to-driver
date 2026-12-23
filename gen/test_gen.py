@@ -232,13 +232,16 @@ from gen.draft import draft_spec  # noqa: E402
     ("adxl345", "DEVID", "DATAX0", "DATAZ1"),
     ("bme280", "id", "press_msb", "hum_lsb"),
     ("mcp23017", None, "GPIOA", "GPIOB"),
+    ("tmp117", "Device_ID", "Temp_Result", "Temp_Result"),
 ])
 def test_draft_reads_id_and_data_block(chip, ident, first, last):
     spec = draft_spec(RegMap.load(ROOT / "ir" / f"{chip}.json"), f"../ir/{chip}.json")
     assert [s["read"] for s in spec["init"]] == ([ident] if ident else [])
-    assert spec["loop"] == [{"read": first, "through": last}]
+    want = [{"read": first, "through": last}] if first != last else [{"read": first}]
+    assert spec["loop"] == want
     assert spec["i2c_address"] and "_todo" in spec
-    DriverSpec.model_validate(spec)                       # drafts are valid specs
+    rm = RegMap.load(ROOT / "ir" / f"{chip}.json")
+    compile_program(DriverSpec.model_validate(spec), rm)  # drafts compile as they are
 
 
 # --- 16-bit registers -----------------------------------------------------------
@@ -299,3 +302,46 @@ def test_32_bit_registers_explained(tmp):
     reg.width, reg.fields, reg.reset = 32, [], None
     with pytest.raises(RegMapError, match="8- and 16-bit registers"):
         compile_program(tmp_spec(ReadStep(read="THigh_Limit")), RegMap(wide, strict=False))
+
+
+# --- malformed input and determinism ----------------------------------------------
+
+@pytest.mark.parametrize("text, msg", [
+    ("{not json", "not valid JSON"),
+    ('{"chip": "BME280", "ir": "x.json"}', "bus: Field required"),
+    ('{"chip": "BME280", "ir": "x.json", "bus": "uart"}', "bus: Input should be 'i2c' or 'spi'"),
+    ('{"chip": "BME280", "ir": "x.json", "bus": "i2c", "init": [{"wait_ms": "soon"}]}', "init.0"),
+])
+def test_malformed_spec_gives_one_line(tmp_path, text, msg):
+    spec = tmp_path / "bad.json"
+    spec.write_text(text, encoding="utf-8")
+    with pytest.raises(RegMapError, match=re.escape(msg)) as e:
+        DriverSpec.load(spec)
+    assert "\n" not in str(e.value) and "bad.json" in str(e.value)
+
+
+def test_missing_spec_and_ir_explained(tmp_path):
+    with pytest.raises(RegMapError, match="driver spec .* not found"):
+        DriverSpec.load(tmp_path / "nope.json")
+    spec = tmp_path / "x.json"
+    spec.write_text('{"chip": "X", "ir": "missing.json", "bus": "i2c"}', encoding="utf-8")
+    with pytest.raises(RegMapError, match="register map .* not found"):
+        build(spec, tmp_path / "out")
+
+
+def test_cli_reports_bad_spec_without_traceback(tmp_path):
+    import subprocess
+    import sys
+    spec = tmp_path / "bad.json"
+    spec.write_text("{not json", encoding="utf-8")
+    r = subprocess.run([sys.executable, "-m", "gen", str(spec), "--out", str(tmp_path)],
+                       capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 1
+    assert "not valid JSON" in r.stdout and "Traceback" not in r.stdout + r.stderr
+
+
+def test_generation_is_deterministic(tmp_path):
+    for spec in sorted((ROOT / "drivers").glob("*.json")):
+        a = {p.name: p.read_bytes() for p in build(spec, tmp_path / "a")}
+        b = {p.name: p.read_bytes() for p in build(spec, tmp_path / "b")}
+        assert a == b, f"{spec.name}: two runs differ"
