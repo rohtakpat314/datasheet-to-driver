@@ -1,0 +1,13 @@
+# iCEBreaker v1.0 pins used by top_icebreaker.
+# Check against the official board PCF (icebreaker-fpga/icebreaker-examples, icebreaker.pcf)
+# before first power-up.
+
+set_io -nowarn CLK    35
+set_io -nowarn BTN_N  10
+set_io -nowarn TX      9
+set_io -nowarn LEDR_N 11
+set_io -nowarn LEDG_N 37
+
+# PMOD1A
+set_io -nowarn P1A1    4
+set_io -nowarn P1A2    2
