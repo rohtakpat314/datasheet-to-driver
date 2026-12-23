@@ -19,7 +19,7 @@ jobs:
         run: pip install -e .
       - name: Setup check
         run: d2d doctor
-      - name: Tests (offline: no API calls, no datasheets needed)
+      - name: "Tests (offline: no API calls, no datasheets needed)"
         run: pytest extract gen host sim -q
       - name: Bitstreams for every generated driver
         run: |
