@@ -42,8 +42,10 @@ module spi_reg_master #(
     output logic       cs_n
 );
 
-    // Clocks per half SCLK period.
-    localparam int DIV = (CLK_HZ / (2 * SPI_HZ) > 0) ? CLK_HZ / (2 * SPI_HZ) : 1;
+    // Clocks per half SCLK period, rounded up so SCLK never exceeds SPI_HZ
+    // (12 MHz / 5 MHz would otherwise give DIV 1 and a 6 MHz SCLK).
+    localparam int DIV = ((CLK_HZ + 2 * SPI_HZ - 1) / (2 * SPI_HZ) > 0) ?
+                         (CLK_HZ + 2 * SPI_HZ - 1) / (2 * SPI_HZ) : 1;
     localparam int CW  = (DIV > 1) ? $clog2(DIV) : 1;
     localparam logic [CW-1:0] DIV_M1 = DIV - 1;
 
