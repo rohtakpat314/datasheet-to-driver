@@ -51,6 +51,8 @@ Step = Union[WriteStep, ReadStep, WaitStep]
 
 
 class DriverSpec(BaseModel):
+    model_config = {"extra": "ignore"}  # allows notes such as "_todo" in drafted specs
+
     chip: str
     ir: str
     bus: Literal["i2c", "spi"]
@@ -91,7 +93,19 @@ class Program:
     loop_start: int
 
 
+def _check_width(rm: RegMap, name: str) -> None:
+    reg = rm.reg(name)
+    if reg.width != 8:
+        raise RegMapError(
+            f"{reg.name} is a {reg.width}-bit register; generated drivers support 8-bit registers only "
+            f"so far. The register map itself is fine: see ir/{rm.chip.lower()}.json and the C header.")
+
+
 def _resolve_step(step: Step, rm: RegMap, wait_unit_ms: float) -> list[Op]:
+    if isinstance(step, (WriteStep, ReadStep)):
+        _check_width(rm, step.write if isinstance(step, WriteStep) else step.read)
+        if isinstance(step, ReadStep) and step.through:
+            _check_width(rm, step.through)
     if isinstance(step, WriteStep):
         if step.value is not None and step.fields:
             raise RegMapError(f"write {step.write}: give fields or value, not both")
