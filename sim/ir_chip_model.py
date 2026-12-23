@@ -1,4 +1,4 @@
-"""I2C chip model built from an extracted IR: no hand-written model needed.
+"""Chip models built from an extracted IR: no hand-written model needed.
 
 Registers start at their reset values. Writes follow the IR's access types:
 read-only registers ignore writes, write-only registers read back 0, and only
@@ -8,6 +8,10 @@ generated driver that pokes the wrong register fails its test.
 
 `data` overrides read values, e.g. calibration bytes or a measurement, so the
 same model can feed a decoder with realistic numbers.
+
+IRChipModel is the I2C version; IRSPIChipModel decodes the SPI command byte
+using the layout the IR gives (read bit and polarity, multi-byte bit,
+address bits) and checks SCLK against the datasheet maximum.
 """
 
 from __future__ import annotations
@@ -16,15 +20,17 @@ import json
 from pathlib import Path
 
 from i2c_slave import I2CTarget
+from spi_slave import SPITarget
 
 
 def _hex(v: str) -> int:
     return int(v, 16)
 
 
-class IRChipModel(I2CTarget):
-    def __init__(self, *args, ir_path: Path, data: dict[int, int] | None = None, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
+class IRRegisters:
+    """Register-file behaviour shared by the bus-specific models."""
+
+    def _load_ir(self, ir_path: Path, data: dict[int, int] | None) -> dict:
         ir = json.loads(Path(ir_path).read_text())
         self.chip = ir["chip"]
         self.access: dict[int, str] = {}
@@ -47,6 +53,7 @@ class IRChipModel(I2CTarget):
         self.violations: list[str] = []
         self.writes: list[tuple[int, int]] = []
         self.regs: dict[int, int] = dict(self.reset)
+        return ir
 
     def read_reg(self, reg: int) -> int:
         if self.access.get(reg) == "wo":
@@ -69,3 +76,48 @@ class IRChipModel(I2CTarget):
             self.violations.append(
                 f"write 0x{value:02X} to {self.names[reg]} sets bits outside writable fields (mask 0x{mask:02X})")
         self.regs[reg] = (self.regs.get(reg, 0) & ~mask) | (value & mask)
+
+
+class IRChipModel(IRRegisters, I2CTarget):
+    def __init__(self, *args, ir_path: Path, data: dict[int, int] | None = None, **kwargs) -> None:
+        I2CTarget.__init__(self, *args, **kwargs)
+        self._load_ir(ir_path, data)
+
+
+class IRSPIChipModel(IRRegisters, SPITarget):
+    def __init__(self, sclk, mosi, miso, cs_n, *, ir_path: Path, cpol: int, cpha: int,
+                 data: dict[int, int] | None = None) -> None:
+        ir = json.loads(Path(ir_path).read_text())
+        bus = ir["bus"]
+        max_hz = bus.get("spi_max_hz") or 10_000_000
+        SPITarget.__init__(self, sclk, mosi, miso, cs_n, cpol, cpha, max_hz)
+        self._load_ir(ir_path, data)
+        if bus.get("spi_modes") and (cpol << 1 | cpha) not in bus["spi_modes"]:
+            self._error(f"SPI mode {cpol << 1 | cpha} is not one the datasheet allows: {bus['spi_modes']}")
+        rb = bus.get("spi_read_bit", 7)
+        self.read_mask = 1 << rb
+        self.read_is_one = bus.get("spi_read_is_one", True)
+        mb = bus.get("spi_multibyte_bit")
+        self.mb_mask = (1 << mb) if mb is not None else 0
+        self.addr_mask = (1 << (bus.get("spi_address_bits") or 6)) - 1
+        self.reading = False
+        self.multibyte = False
+        self.pointer = 0
+
+    def begin(self) -> None:
+        self.reading = False
+
+    def on_byte(self, value: int, index: int) -> int:
+        if index == 0:
+            self.reading = bool(value & self.read_mask) == self.read_is_one
+            self.multibyte = bool(value & self.mb_mask)
+            self.pointer = value & self.addr_mask
+            return self.read_reg(self.pointer) if self.reading else 0x00
+        if self.reading:
+            if self.multibyte:
+                self.pointer = (self.pointer + 1) & self.addr_mask
+            return self.read_reg(self.pointer)
+        self.write_reg(self.pointer, value)
+        if self.multibyte:
+            self.pointer = (self.pointer + 1) & self.addr_mask
+        return 0x00
