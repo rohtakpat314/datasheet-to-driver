@@ -21,6 +21,11 @@ def norm(name: str) -> str:
     return re.sub(r"[^0-9a-z]", "", name.lower())
 
 
+def norm_field(name: str) -> str:
+    """Field names as some datasheets print them, e.g. MOD[1:0], match plain MOD."""
+    return norm(re.sub(r"\s*[\[<]\d+(?::\d+)?[\]>]\s*$", "", name))
+
+
 def parse_value(value: int | str) -> int:
     """Accept 3, "3", "0x3" or "0b11"."""
     if isinstance(value, int):
@@ -73,6 +78,9 @@ class RegMap:
         reg = self.reg(reg_name)
         for f in reg.fields:
             if norm(f.name) == norm(field_name):
+                return f
+        for f in reg.fields:
+            if norm_field(f.name) == norm_field(field_name):
                 return f
         known = ", ".join(f.name for f in reg.fields) or "none"
         raise RegMapError(f"{reg.name} has no field {field_name!r} (fields: {known})")
