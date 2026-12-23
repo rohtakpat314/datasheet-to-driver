@@ -1,0 +1,13 @@
+{
+  "chip": "TMP117",
+  "ir": "../ir/tmp117.json",
+  "bus": "i2c",
+  "i2c_address": "0x48",
+  "startup_ms": 20,
+  "init": [
+    {"read": "Device_ID"},
+    {"write": "Configuration", "fields": {"MOD": 0, "CONV": 4, "AVG": 1}}
+  ],
+  "loop": [{"read": "Temp_Result"}],
+  "period_ms": 1000
+}
