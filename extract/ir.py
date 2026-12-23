@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 from enum import Enum
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -72,6 +72,8 @@ class Bus(BaseModel):
     spi_read_is_one: Optional[bool] = Field(None, description="True if that bit is 1 for a read")
     spi_multibyte_bit: Optional[int] = Field(None, description="Bit of the command byte that enables auto-increment, if any")
     spi_address_bits: Optional[int] = Field(None, description="Number of address bits in the SPI command byte")
+    byte_order: Literal["msb_first", "lsb_first"] = Field(
+        "msb_first", description="Byte order on the bus for registers wider than 8 bits")
     source: Source
 
 
