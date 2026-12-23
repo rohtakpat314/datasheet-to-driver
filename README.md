@@ -2,123 +2,82 @@
 
 [![CI](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml)
 
-**Sensor datasheet PDF in, verified FPGA driver out.** Claude reads the register
-map, citing a datasheet quote for every value. Plain code then generates
-SystemVerilog and a C header, proves the driver in simulation, and builds an
-iCE40 bitstream.
+**Give it a sensor's datasheet. Get a working FPGA driver.**
 
-| Benchmark | Result |
-| --- | --- |
-| Datasheets | 5 from 5 vendors (Bosch, Analog Devices, ST, Microchip, TI) |
-| Register facts correct | **563 / 563** |
-| Quotes found in the PDF | 383 / 383 |
-| Cost | about $0.65 and 1–2 minutes per datasheet |
-| iCE40UP5K driver build | 6–8% of logic, 50–58 MHz (target: < 15%, ≥ 50 MHz) |
+Hooking a sensor up to an FPGA usually means hours of reading register tables
+and hand-writing Verilog. This tool does it in about two minutes:
 
-Details per chip: [BENCHMARK.md](BENCHMARK.md). Design review: [PDR](https://claude.ai/artifact/WpfuP34oSRqf5RAZHdZQK6).
+1. **Claude reads the datasheet** and pulls out every register, with a quote from the PDF as proof.
+2. **The tool writes the driver** in SystemVerilog, plus a C header.
+3. **It tests the driver** in simulation against a model of the chip.
+4. **It builds a bitstream** for the iCEBreaker FPGA board.
 
-## Quick start
+## Does it work?
 
-Needs Python 3.10+ and [Icarus Verilog](https://bleyer.org/icarus/)
-(`brew install icarus-verilog` / `apt install iverilog`). FPGA tools install with pip.
+Tested on 5 sensors from 5 different companies:
+
+- **563 of 563** register details correct
+- **383 of 383** quotes found word for word in the PDFs
+- **About $0.65** per datasheet
+
+Full results: [BENCHMARK.md](BENCHMARK.md)
+
+## Try it
+
+You need Python 3.10+ and [Icarus Verilog](https://bleyer.org/icarus/).
 
 ```bash
 git clone https://github.com/rohtakpat314/datasheet-to-driver
 cd datasheet-to-driver
 python -m venv .venv
-.venv/bin/pip install -e .      # Windows: .venv\Scripts\pip install -e .
+.venv\Scripts\pip install -e .
 ```
 
-Then, from the project folder (Windows: `.\d2d`; macOS/Linux: `.venv/bin/d2d`):
+macOS/Linux: use `.venv/bin/pip` here, and `.venv/bin/d2d` wherever this README says `.\d2d`.
+
+Then run:
 
 ```bash
-d2d doctor          # checks your setup and says how to fix anything missing
-d2d build bme280    # generate, simulate and build a bundled chip: no API key needed
-d2d report          # browse register maps, with each value linked to its datasheet page
+.\d2d doctor          # checks your setup
+.\d2d build bme280    # builds a driver for an included sensor
+.\d2d report          # opens a web page showing what was extracted
 ```
 
-### Your own chip
+No API key needed for these; the included sensors are already extracted.
 
-1. Put the datasheet in `datasheets/`.
-2. Sign in to the Claude API: `ant auth login`, or set `ANTHROPIC_API_KEY` yourself.
-3. Run `d2d build datasheets/mychip.pdf`.
+## Use your own sensor
 
-This extracts the register map and drafts `drivers/mychip.json`, which reads the
-ID register and streams the data registers. It then generates, simulates and
-builds the driver, and prints PASS or FAIL.
+1. Save its datasheet to `datasheets/mychip.pdf`.
+2. Sign in to the Claude API: run `ant auth login`, or set `ANTHROPIC_API_KEY` yourself.
+3. Run `.\d2d build datasheets/mychip.pdf`.
 
-To configure the chip, add writes by name to the spec, for example
-`{"write": "CTRL_REG1", "fields": {"ODR": 5}}`. Then run `d2d build mychip`.
-The rebuild makes no API call.
+You get a driver that reads the chip's ID and data registers.
+To change settings like sample rate, edit `drivers/mychip.json`:
 
-| Command | Does |
-| --- | --- |
-| `d2d doctor` | Checks Python, packages, Icarus, FPGA tools, API credentials |
-| `d2d build <pdf or chip>` | Register map → spec → SystemVerilog + C header → simulation → bitstream |
-| `d2d report` | HTML page per chip: registers, fields, quotes, links into the PDF |
-| `d2d list` | Chips with an extracted register map |
-| `d2d bench` | Accuracy against hand-checked references |
-
-## How it works
-
-```
-datasheet.pdf ─▶ page finder ─▶ Claude (schema-constrained) ─▶ ir/<chip>.json
-                                                                  │  quote check against the PDF text
-                                                                  │  rule checks (overlaps, widths, resets)
-drivers/<chip>.json (names only) ─────────────────────────────────┤
-                                                                  ▼
-                                   generated/<chip>/  program ROM .sv, regs .h, SPI wrapper
-                                                                  ▼
-                         cocotb simulation against a chip model built from the IR
-                                                                  ▼
-                                   Yosys + nextpnr ─▶ iCEBreaker bitstream
+```json
+{"write": "CTRL_REG1", "fields": {"ODR": 5}}
 ```
 
-- **Claude fills in data, never HDL.** It produces the register map only; templates write the code.
-- **Provenance is checked, not trusted.** Every value carries a verbatim quote that is searched for in the PDF text, and a quote that isn't found is flagged.
-- **Specs use names only.** An unknown register or field, a write to a read-only register, or a value too wide for its field is an error.
-- **Simulation is strict.** The chip model rejects illegal writes and enforces the datasheet's bus limits (SPI mode, clock rate).
-- **Datasheet errors get reported, not copied.** Claude noted BME280 Table 31 mislabelling `hum_lsb` and ADXL345 p.31's "OFXZ" typo.
+Then run `.\d2d build mychip` again. This rebuild doesn't call the API.
 
-**Limits:** 8-bit registers only, so 16-bit chips like the TMP117 get a register
-map and C header but no driver yet. Programs run at most 32 write/read/wait
-steps, with no branching.
+## Good to know
 
-## Hardware (iCEBreaker)
+- **Every value is checked.** If a quote can't be found in the PDF, the value is flagged.
+- **Mistakes in the spec are caught.** A misspelled register or a value too big for its field is an error, not a broken driver.
+- **It catches datasheet typos.** Claude flagged errors in the Bosch and Analog Devices datasheets.
+- **Limits:** 8-bit registers only for now, and up to 32 steps per driver.
+- **Not tried on a real board yet.** Wiring is in [docs/hardware.md](docs/hardware.md).
 
-The design prints every register access over the board's USB serial port, and
-`host/monitor.py` decodes it, e.g. `25.08 C  1006.53 hPa  34.2 %RH`. LEDG blinks
-with bus activity and LEDR lights on a NACK. Not yet tried on a real board.
-
-| Bus | PMOD1A wiring |
-| --- | --- |
-| I2C | P1A1 = SCL, P1A2 = SDA, 3V3, GND. Needs 4.7–10 kΩ pull-ups (most breakouts have them). |
-| SPI | P1A1 = CS, P1A2 = MOSI, P1A3 = MISO, P1A4 = SCLK, 3V3, GND |
-
-Check pins against the official iCEBreaker PCF before powering up.
-
-```powershell
-iceprog build\icebreaker_bme280_generated\top_icebreaker.bin   # or openFPGALoader
-.\.venv\Scripts\python.exe host\monitor.py COM5
-```
-
-On Windows, flashing needs the WinUSB driver (Zadig) on the FTDI chip's
-interface 0 only. Interface 1 is the serial port.
-
-## Layout and tests
-
-| Folder | Contents |
-| --- | --- |
-| `extract/` | Page finder, Claude call, IR schema, quote check, scoring |
-| `gen/` | Spec compiler, SystemVerilog/C generators, spec drafter |
-| `rtl/` | I2C and SPI register masters, sequencer, UART, board tops |
-| `sim/` | cocotb tests, bus models, IR-driven chip models |
-| `d2d/` | Command-line tool and HTML report |
-| `ir/`, `references/`, `drivers/`, `generated/` | Extracted maps, hand-checked answers, specs, output |
+## For developers
 
 ```bash
-pytest extract gen host sim     # 82 offline tests: no API calls or PDFs needed
+pytest extract gen host sim    # 82 tests, no API key needed
 ```
 
-Both bus masters share one register-access port: `req`, `we`, `addr[7:0]`,
-`wdata[7:0]` in; `rdata[7:0]`, `ack`, `err` (I2C NACK), `busy` out.
+| Folder | What's in it |
+| --- | --- |
+| `extract/` | Reads datasheets with Claude |
+| `gen/` | Writes the driver code |
+| `rtl/` | Hand-written Verilog building blocks |
+| `sim/` | Simulation tests |
+| `d2d/` | The `d2d` command |
