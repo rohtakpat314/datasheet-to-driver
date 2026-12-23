@@ -59,7 +59,9 @@ each page number opens the PDF at that page:
 2. Sign in to the Claude API: run `ant auth login`, or set `ANTHROPIC_API_KEY` yourself.
 3. Run `.\d2d build datasheets/mychip.pdf`.
 
-You get a driver that reads the chip's ID and data registers.
+You get a driver that reads the chip's ID and data registers. To check what
+Claude extracted, run `.\d2d report mychip`. That works even if the chip is
+one the driver step doesn't support yet.
 To change settings like sample rate, edit `drivers/mychip.json`:
 
 ```json
