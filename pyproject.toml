@@ -28,5 +28,8 @@ d2d = "d2d.cli:main"
 [tool.setuptools]
 packages = ["d2d", "extract", "gen"]
 
+[tool.setuptools.package-data]
+d2d = ["report_app.html"]
+
 [tool.pytest.ini_options]
-testpaths = ["extract", "gen", "host", "sim"]
+testpaths = ["d2d", "extract", "gen", "host", "sim"]
