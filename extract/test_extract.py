@@ -12,6 +12,7 @@ from extract.extractor import MODEL, ExtractionError, extract_register_map
 from extract.ir import Access, Bus, FieldDef, Protocol, Register, RegisterMap, Source, check_ir
 from extract.pdf_pages import Page, candidate_pages
 from extract.provenance import summarize, verify_sources
+from extract.reference import reference_to_ir
 from extract.score import load_reference, score
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,26 +21,7 @@ REFS = ROOT / "references"
 
 def ir_from_reference(ref: dict, page: int = 3) -> RegisterMap:
     """A perfect extraction of a reference, with quotes that exist on `page`."""
-    regs = []
-    for r in ref["registers"]:
-        fields = [
-            FieldDef(name=f["name"], msb=f["msb"], lsb=f["lsb"], access=Access(r["access"]),
-                     description="", source=Source(page=page, quote=f"{f['name']} bits {f['msb']}:{f['lsb']}"))
-            for f in r.get("fields", [])
-        ]
-        regs.append(Register(
-            name=r["name"], address=r["address"], width=8, access=Access(r["access"]),
-            reset=r.get("reset"), description="", fields=fields,
-            source=Source(page=page, quote=f"{r['address']} {r['name']} reset {r.get('reset')}"),
-        ))
-    b = ref["bus"]
-    bus = Bus(
-        protocols=[Protocol(p) for p in b["protocols"]], i2c_addresses=b.get("i2c_addresses", []),
-        spi_modes=b.get("spi_modes", []), spi_max_hz=b.get("spi_max_hz"), spi_read_bit=b.get("spi_read_bit"),
-        spi_read_is_one=b.get("spi_read_is_one"), spi_multibyte_bit=b.get("spi_multibyte_bit"),
-        source=Source(page=page, quote="serial interface"),
-    )
-    return RegisterMap(chip=ref["chip"], vendor="", bus=bus, registers=regs)
+    return reference_to_ir(ref, page=page, quote="{text}")
 
 
 def page_text_for(ir: RegisterMap) -> str:
