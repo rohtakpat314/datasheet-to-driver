@@ -3,6 +3,12 @@
 
 `default_nettype none
 
+// Program ROM module: the hand-written BME280 one by default, or a generated
+// <chip>_program selected with +define+SENSOR_PROGRAM=<chip>_program.
+`ifndef SENSOR_PROGRAM
+`define SENSOR_PROGRAM bme280_program
+`endif
+
 module sensor_system #(
     parameter int         CLK_HZ    = 12_000_000,
     parameter int         I2C_HZ    = 100_000,
@@ -30,7 +36,7 @@ module sensor_system #(
     logic        tx_valid, tx_ready;
     logic [7:0]  tx_data;
 
-    bme280_program u_program (.pc(pc), .op(op));
+    `SENSOR_PROGRAM u_program (.pc(pc), .op(op));
 
     reg_sequencer #(.PC_W(5), .WAIT_UNIT(WAIT_UNIT)) u_seq (
         .clk(clk), .rst(rst),
