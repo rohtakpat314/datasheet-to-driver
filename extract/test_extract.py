@@ -73,7 +73,7 @@ def test_candidate_pages_pick_register_map_and_neighbours():
     pages = [Page(n, "Introduction and features. Supply voltage 1.8 V.") for n in range(1, 41)]
     pages[26].text = "Register map\n" + "\n".join(f"0x{a:02X} reg{a} reset value 0x00 bit" for a in range(0x20, 0x40))
     pages[7].text = "I2C interface: the slave address is 0x76. SPI mode, CPOL and CPHA."
-    chosen = candidate_pages(pages)
+    chosen = candidate_pages(pages, full_doc_pages=0)
     assert 27 in chosen and 28 in chosen and 26 in chosen   # map page plus neighbours
     assert 8 in chosen                                      # interface page
     assert 1 not in chosen and 40 not in chosen
@@ -85,7 +85,25 @@ def test_candidate_pages_include_bus_timing_table():
     pages = [Page(n, "Typical performance characteristics.") for n in range(1, 21)]
     pages[14].text = ("SPI timings\nTable 34: SPI timings\nParameter Symbol Condition Min Typ Max Unit\n"
                       "SPI clock input frequency F_spi 0 10 MHz\nSCK low pulse T_low_sck 20 ns")
-    assert 15 in candidate_pages(pages)
+    assert 15 in candidate_pages(pages, full_doc_pages=0)
+
+
+def test_short_datasheet_sent_whole_minus_packaging():
+    pages = [Page(n, f"Section {n}. Electrical characteristics.") for n in range(1, 41)]
+    pages[38].text = "Package information\nLGA-16 package outline, dimensions in mm"
+    pages[39].text = "IMPORTANT NOTICE - PLEASE READ CAREFULLY"
+    assert candidate_pages(pages) == list(range(1, 39))
+
+
+def test_packaging_page_with_registers_is_kept():
+    pages = [Page(1, "Revision history\n0x20 CTRL_REG1 changed reset value")]
+    assert candidate_pages(pages) == [1]
+
+
+def test_vendor_register_headings_score():
+    from extract.pdf_pages import score_page
+    st_style = "8.8 CTRL_REG1 (20h)\n8.9 CTRL_REG2 (21h)\n8.10 CTRL_REG3 (22h)"
+    assert score_page(st_style) >= 9
 
 
 def test_candidate_pages_fill_one_page_gaps():
@@ -95,7 +113,7 @@ def test_candidate_pages_fill_one_page_gaps():
     pages[9].text = "Register map " + " ".join(f"0x{a:02X} reset value" for a in range(16))
     pages[11].text = "Register map " + " ".join(f"0x{a:02X} reset value" for a in range(16, 32))
     pages[12].text = "Name Description mode[1:0] Controls the sensor mode."
-    chosen = candidate_pages(pages)
+    chosen = candidate_pages(pages, full_doc_pages=0)
     assert 12 in chosen and 13 in chosen
 
 
