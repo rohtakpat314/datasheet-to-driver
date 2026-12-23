@@ -1,0 +1,80 @@
+"""pytest entry points: build each testbench with Icarus and run its cocotb tests."""
+
+from pathlib import Path
+
+import pytest
+from cocotb_tools.runner import get_runner
+
+ROOT = Path(__file__).resolve().parent.parent
+SIM = ROOT / "sim"
+RTL = ROOT / "rtl"
+BUILD = ROOT / "build"
+
+
+def test_i2c_master():
+    build_dir = BUILD / "sim_i2c"
+    runner = get_runner("icarus")
+    runner.build(
+        sources=[RTL / "i2c" / "i2c_byte_engine.sv", RTL / "i2c" / "i2c_reg_master.sv", SIM / "tb_i2c.sv"],
+        hdl_toplevel="tb_i2c",
+        build_dir=build_dir,
+        waves=True,
+        always=True,
+    )
+    runner.test(
+        hdl_toplevel="tb_i2c",
+        test_module="test_i2c_master",
+        test_dir=SIM,
+        build_dir=build_dir,
+        waves=True,
+    )
+
+
+def test_system():
+    build_dir = BUILD / "sim_system"
+    runner = get_runner("icarus")
+    runner.build(
+        sources=[
+            RTL / "i2c" / "i2c_byte_engine.sv",
+            RTL / "i2c" / "i2c_reg_master.sv",
+            RTL / "uart" / "uart_tx.sv",
+            RTL / "core" / "reg_sequencer.sv",
+            RTL / "programs" / "bme280_program.sv",
+            RTL / "core" / "sensor_system.sv",
+            SIM / "tb_system.sv",
+        ],
+        hdl_toplevel="tb_system",
+        build_dir=build_dir,
+        waves=True,
+        always=True,
+    )
+    runner.test(
+        hdl_toplevel="tb_system",
+        test_module="test_system",
+        test_dir=SIM,
+        build_dir=build_dir,
+        waves=True,
+    )
+
+
+@pytest.mark.parametrize("mode", [0, 1, 2, 3])
+def test_spi_master(mode):
+    cpol, cpha = mode >> 1, mode & 1
+    build_dir = BUILD / f"sim_spi_mode{mode}"
+    runner = get_runner("icarus")
+    runner.build(
+        sources=[RTL / "spi" / "spi_reg_master.sv", SIM / "tb_spi.sv"],
+        hdl_toplevel="tb_spi",
+        build_dir=build_dir,
+        parameters={"CPOL": cpol, "CPHA": cpha},
+        waves=True,
+        always=True,
+    )
+    runner.test(
+        hdl_toplevel="tb_spi",
+        test_module="test_spi_master",
+        test_dir=SIM,
+        build_dir=build_dir,
+        extra_env={"SPI_CPOL": str(cpol), "SPI_CPHA": str(cpha)},
+        waves=True,
+    )
