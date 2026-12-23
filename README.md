@@ -5,7 +5,7 @@
 **Give it a sensor's datasheet. Get a working FPGA driver.**
 
 Hooking a sensor up to an FPGA usually means hours of reading register tables
-and hand-writing Verilog. This tool does it in about two minutes:
+and hand-writing SystemVerilog. This tool does it in about two minutes:
 
 1. **Claude reads the datasheet** and pulls out every register, with a quote from the PDF as proof.
 2. **The tool writes the driver** in SystemVerilog, plus a C header.
@@ -16,7 +16,8 @@ and hand-writing Verilog. This tool does it in about two minutes:
 
 ## Does it work?
 
-Tested on 5 sensors from 5 different companies:
+Tested on 5 chips from 5 different companies: Bosch (BME280), Analog Devices (ADXL345),
+ST (LIS3DH), Microchip (MCP23017) and Texas Instruments (TMP117).
 
 - **563 of 563** register details correct
 - **383 of 383** quotes found word for word in the PDFs
@@ -72,19 +73,39 @@ Then run `.\d2d build mychip` again. This rebuild doesn't call the API.
 - **Every value is checked.** If a quote can't be found in the PDF, the value is flagged.
 - **Mistakes in the spec are caught.** A misspelled register or a value too big for its field is an error, not a broken driver.
 - **It catches datasheet typos.** Claude flagged errors in the Bosch and Analog Devices datasheets.
-- **Works with 8- and 16-bit registers**, with either byte order, and up to 256 steps per driver. A broken spec gets a one-line error saying which field is wrong.
-- **Not tried on a real board yet.** Wiring is in [docs/hardware.md](docs/hardware.md).
+- **A broken spec gets a one-line error** saying which file and field is wrong.
+
+## What's proven, and what isn't
+
+**Proven in simulation and CI, for all 5 chips:** the driver sends exactly the
+bus traffic its spec asks for, writes only bits the datasheet says are writable,
+stays within the datasheet's bus speed, and decodes sensible readings. Every
+bitstream fits in under 10% of the FPGA and meets timing at 50 MHz or faster
+(it runs at 12 MHz).
+
+**Not proven yet: real hardware.** The chip models come from the datasheet, so
+anything the datasheet leaves out (pull-up strength, slow edges, chip quirks)
+is only found on a real board. [docs/hardware.md](docs/hardware.md) has the
+wiring and a step-by-step bring-up checklist.
+
+**Supported:** 8- and 16-bit registers in either byte order, burst reads of up
+to 255 neighbouring registers per step, fixed delays, and up to 256 steps per
+driver.
+
+**Not supported yet:** registers wider than 16 bits, waiting on a status bit or
+an interrupt pin, FIFO streaming, and SPI chips that need more than one command
+byte. A spec that needs one of these is rejected with an error, not built wrong.
 
 ## For developers
 
 ```bash
-pytest extract gen host sim    # 99 tests, no API key needed
+pytest extract gen host sim    # 100 tests, no API key needed
 ```
 
 | Folder | What's in it |
 | --- | --- |
 | `extract/` | Reads datasheets with Claude |
 | `gen/` | Writes the driver code |
-| `rtl/` | Hand-written Verilog building blocks |
+| `rtl/` | Hand-written SystemVerilog building blocks: I2C, SPI, UART, sequencer |
 | `sim/` | Simulation tests |
 | `d2d/` | The `d2d` command |
