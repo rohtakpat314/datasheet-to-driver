@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Install d2d
+        run: pip install -e .
+      - name: Setup check
+        run: d2d doctor
+      - name: Tests (offline: no API calls, no datasheets needed)
+        run: pytest extract gen host sim -q
+      - name: Bitstreams for every generated driver
+        run: |
+          for spec in drivers/*.json; do
+            python scripts/build_icebreaker.py --generated "$(basename "$spec" .json)"
+          done
+      - name: Benchmark report is up to date
+        run: |
+          python scripts/benchmark.py > /dev/null
+          git diff --exit-code BENCHMARK.md
