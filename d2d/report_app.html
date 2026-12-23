@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>d2d report</title>
+<!--
+  d2d report: a single-file, offline viewer for registers extracted from
+  datasheets. No network, no dependencies. `d2d report` writes a copy with
+  your chips' data in the d2d-data block below; opened on its own, this file
+  shows sample data.
+-->
+<style>
+:root {
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --r: 8px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+[data-theme="dark"] {
+  --bg: #0d0f14; --panel: #12151c; --raise: #181c25; --hover: #1d222d;
+  --line: #232834; --line2: #2f3542;
+  --fg: #e6e8ed; --muted: #8b92a1; --faint: #5b6271;
+  --accent: #7ea3ff; --accent-soft: rgba(126, 163, 255, .13); --accent-line: rgba(126, 163, 255, .55);
+  --ok: #4cc38a; --ok-soft: rgba(76, 195, 138, .12);
+  --warn: #f0b44c; --warn-soft: rgba(240, 180, 76, .12);
+  --bad: #ff7373; --bad-soft: rgba(255, 115, 115, .12);
+  --shadow: 0 8px 30px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f6f7f9; --panel: #ffffff; --raise: #f1f3f6; --hover: #eef1f5;
+  --line: #e3e6ec; --line2: #d2d7df;
+  --fg: #161920; --muted: #5d6474; --faint: #9aa1ad;
+  --accent: #2c5bd6; --accent-soft: rgba(44, 91, 214, .08); --accent-line: rgba(44, 91, 214, .5);
+  --ok: #1b8452; --ok-soft: rgba(27, 132, 82, .09);
+  --warn: #9a6200; --warn-soft: rgba(196, 128, 0, .11);
+  --bad: #c73434; --bad-soft: rgba(199, 52, 52, .08);
+  --shadow: 0 8px 30px rgba(20, 30, 50, .10);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--fg);
+  font: 14px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.mono, code { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 2px; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- top bar ---------- */
+.top {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  padding: 12px 20px; border-bottom: 1px solid var(--line);
+  background: var(--panel); flex: none;
+}
+.brand { font-weight: 650; letter-spacing: -.01em; margin-right: 4px; white-space: nowrap; }
+.brand span { color: var(--faint); font-weight: 500; }
+.chipsel {
+  appearance: none; background: var(--raise); border: 1px solid var(--line2); border-radius: var(--r);
+  padding: 6px 30px 6px 11px; font-weight: 600;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 52%, calc(100% - 10px) 52%;
+  background-size: 5px 5px; background-repeat: no-repeat;
+}
+.bus { color: var(--muted); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 160px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+  border: 1px solid var(--line2); background: var(--raise); font-size: 13px; white-space: nowrap;
+}
+.pill.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, transparent); background: var(--ok-soft); }
+.pill.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+button.pill { transition: transform .12s var(--ease), background .15s; }
+button.pill:hover:not(:disabled) { filter: brightness(1.08); }
+button.pill:active:not(:disabled) { transform: scale(.97); }
+button.pill:disabled { cursor: default; opacity: .75; }
+.pill .pos { color: var(--muted); font-size: 12px; }
+.search { position: relative; flex: 0 1 240px; min-width: 150px; }
+.search input {
+  width: 100%; background: var(--raise); border: 1px solid var(--line2); border-radius: var(--r);
+  padding: 6px 30px 6px 11px; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.search input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+kbd {
+  font: 11px var(--mono); color: var(--muted); border: 1px solid var(--line2); border-bottom-width: 2px;
+  border-radius: 4px; padding: 0 5px; background: var(--panel);
+}
+.iconbtn {
+  width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--r);
+  background: var(--raise); border: 1px solid var(--line2); transition: background .15s;
+}
+.iconbtn:hover { background: var(--hover); }
+.iconbtn svg { width: 17px; height: 17px; }
+[data-theme="dark"] .sun, [data-theme="light"] .moon { display: none; }
+
+/* ---------- layout ---------- */
+.app { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 290px) minmax(0, 1fr); }
+.side { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.work { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 370px); }
+.main { overflow: auto; padding: 28px 32px 56px; min-width: 0; }
+.proof { overflow: auto; border-left: 1px solid var(--line); padding: 28px 24px 56px; background: var(--panel); }
+
+/* ---------- register list ---------- */
+.filters { display: flex; gap: 4px; padding: 12px; border-bottom: 1px solid var(--line); }
+.filters button {
+  flex: 1; border: 1px solid transparent; background: none; border-radius: 6px; padding: 5px 4px;
+  font-size: 12.5px; color: var(--muted); white-space: nowrap; transition: background .15s, color .15s;
+}
+.filters button:hover { background: var(--hover); color: var(--fg); }
+.filters button[aria-pressed="true"] { background: var(--raise); border-color: var(--line2); color: var(--fg); font-weight: 600; }
+.filters .n { color: var(--faint); font-weight: 500; margin-left: 3px; }
+.list { overflow: auto; padding: 6px; flex: 1; scroll-padding: 8px; }
+.ri {
+  display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  width: 100%; text-align: left; border: 1px solid transparent; background: none; border-radius: 7px;
+  padding: 7px 9px; margin: 1px 0; transition: background .12s;
+}
+.ri:hover { background: var(--hover); }
+.ri[aria-current="true"] { background: var(--accent-soft); border-color: var(--accent-line); }
+.ri .a { font: 12.5px var(--mono); color: var(--muted); }
+.ri .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
+.ri .nm small { display: block; font-weight: 400; color: var(--faint); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; }
+.ri .use { font: 10.5px var(--mono); color: var(--accent); margin-left: 5px; font-weight: 500; }
+.ri.ov .a { font-family: var(--sans); }
+.empty { color: var(--muted); padding: 24px 14px; text-align: center; font-size: 13px; }
+.hint { border-top: 1px solid var(--line); padding: 10px 14px; font-size: 11.5px; color: var(--faint); display: flex; flex-wrap: wrap; gap: 4px 12px; }
+
+/* ---------- status ---------- */
+.st { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+.st.ok { color: var(--ok); background: var(--ok-soft); }
+.st.check { color: var(--warn); background: var(--warn-soft); }
+.st.missing { color: var(--bad); background: var(--bad-soft); }
+.st.none { color: var(--faint); border-color: var(--line2); }
+
+/* ---------- register view ---------- */
+.eyebrow { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); font-weight: 600; margin: 0 0 8px; }
+.rhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 6px; }
+.rhead h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
+.addr {
+  position: relative; font: 15px var(--mono); color: var(--accent); background: var(--accent-soft);
+  border: 1px solid transparent; border-radius: 6px; padding: 1px 8px; transition: border-color .15s;
+}
+.addr:hover { border-color: var(--accent-line); }
+.copied {
+  position: absolute; left: 100%; top: 50%; margin-left: 8px; transform: translate(-4px, -50%);
+  font: 12px var(--sans); color: var(--ok); opacity: 0; pointer-events: none; white-space: nowrap;
+  transition: opacity .18s, transform .18s var(--ease);
+}
+.copied.show { opacity: 1; transform: translate(0, -50%); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: 13px; margin: 10px 0 4px; }
+.meta b { color: var(--fg); font-weight: 550; }
+.desc { color: var(--muted); max-width: 70ch; margin: 10px 0 0; }
+.uses { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.tag { font-size: 12px; border: 1px solid var(--line2); border-radius: 6px; padding: 2px 8px; color: var(--muted); background: var(--raise); }
+.tag.drv { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+section.block { margin-top: 34px; }
+section.block > h2 { font-size: 13px; font-weight: 650; margin: 0 0 12px; color: var(--muted); letter-spacing: .02em; }
+
+/* bit bar */
+.bb { display: grid; gap: 3px; align-items: stretch; }
+.bb-l { font-size: 11px; color: var(--faint); align-self: center; text-transform: uppercase; letter-spacing: .05em; }
+.bb-i { font: 11px var(--mono); color: var(--faint); text-align: center; }
+.seg {
+  min-width: 0; height: 46px; border: 1px solid var(--line2); border-radius: 6px; background: var(--raise);
+  font: 12px var(--mono); padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: relative; transition: background .15s, border-color .15s, box-shadow .15s, transform .12s var(--ease);
+}
+button.seg:hover { background: var(--hover); border-color: var(--accent-line); }
+button.seg:active { transform: scale(.98); }
+.seg.rsv { border-style: dashed; color: var(--faint); background: transparent; display: grid; place-items: center; cursor: default; }
+.seg.sel { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--fg); }
+.seg.flag::after { content: ""; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); }
+.seg.flag.miss::after { background: var(--bad); }
+.bd { font: 12.5px var(--mono); text-align: center; color: var(--faint); padding: 3px 0; border-radius: 4px; transition: color .15s, background .15s; }
+.bd.in { color: var(--fg); background: var(--accent-soft); }
+.bd.diff { color: var(--accent); font-weight: 700; }
+.bitinfo { margin-top: 12px; min-height: 22px; font: 12.5px var(--mono); color: var(--muted); }
+.bitinfo b { color: var(--fg); font-weight: 600; }
+
+/* field table */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; font-size: 11.5px; color: var(--faint); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; padding: 0 10px 8px; border-bottom: 1px solid var(--line); }
+.tbl td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl tbody tr { cursor: pointer; transition: background .12s; }
+.tbl tbody tr:hover { background: var(--hover); }
+.tbl tbody tr[aria-selected="true"] { background: var(--accent-soft); box-shadow: inset 2px 0 0 var(--accent); }
+.tbl .fname { font-weight: 550; overflow-wrap: anywhere; }
+.tbl .fdesc { display: block; color: var(--muted); font-size: 12.5px; font-weight: 400; margin-top: 2px; }
+.tbl .drvv { color: var(--accent); }
+.muted { color: var(--faint); }
+
+/* overview */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 22px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: var(--panel); }
+.card b { display: block; font-size: 21px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.card span { color: var(--muted); font-size: 12.5px; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 30px 34px minmax(0, 1fr); gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.steps li::before { counter-increment: s; content: counter(s); color: var(--faint); font: 12px var(--mono); text-align: right; }
+.steps .k { font: 11.5px var(--mono); color: var(--accent); }
+.notes { margin: 0; padding: 0; list-style: none; }
+.notes li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; color: var(--muted); font-size: 13.5px; transition: border-color .2s, background .2s; }
+.notes li.active { border-color: var(--warn); background: var(--warn-soft); color: var(--fg); }
+.files { display: flex; flex-wrap: wrap; gap: 6px; }
+.banner { border: 1px dashed var(--line2); border-radius: 10px; padding: 10px 14px; color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+
+/* ---------- proof panel ---------- */
+.ptitle { font-weight: 650; font-size: 15px; margin: 0 0 16px; overflow-wrap: anywhere; }
+.ptitle span { color: var(--faint); font-weight: 400; }
+.quote {
+  margin: 0; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  background: var(--bg); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.quote::before { content: "\201C"; color: var(--faint); margin-right: 1px; }
+.quote::after { content: "\201D"; color: var(--faint); margin-left: 1px; }
+.quote.missing { border-left-color: var(--bad); }
+.quote.check { border-left-color: var(--warn); }
+.verify { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 12px 0 16px; }
+.verify .dot { margin-top: 6px; }
+.verify.ok { color: var(--ok); } .verify.check { color: var(--warn); } .verify.missing { color: var(--bad); }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: var(--r);
+  border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13.5px;
+  transition: filter .15s, transform .12s var(--ease);
+}
+.btn:hover { filter: brightness(1.1); text-decoration: none; }
+.btn:active { transform: scale(.98); }
+.btn.off { border-color: var(--line2); background: var(--raise); color: var(--faint); cursor: not-allowed; }
+.btn svg { width: 15px; height: 15px; }
+.small { font-size: 12.5px; color: var(--faint); margin: 8px 0 0; }
+.callout { margin-top: 18px; border: 1px solid var(--line2); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; transition: border-color .25s, background .25s, box-shadow .25s; }
+.callout h3 { margin: 0 0 4px; font-size: 13px; }
+.callout p { margin: 0; color: var(--muted); }
+.callout.check { border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.callout.check h3 { color: var(--warn); }
+.callout.missing { border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+.callout.missing h3 { color: var(--bad); }
+.callout.active { background: var(--warn-soft); box-shadow: 0 0 0 3px var(--warn-soft); }
+.callout.missing.active { background: var(--bad-soft); box-shadow: 0 0 0 3px var(--bad-soft); }
+.callout.good { border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.callout.good h3 { color: var(--ok); }
+.vals { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.vals li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.vals li.on { color: var(--accent); }
+.vals code { color: var(--muted); } .vals li.on code { color: var(--accent); }
+.psec { margin-top: 26px; }
+.psec h4 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--faint); }
+.psec p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade { animation: rise .22s var(--ease); }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 var(--accent-line); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.ping { animation: ping .5s var(--ease); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1120px) {
+  .work { display: block; overflow: auto; }
+  .main, .proof { overflow: visible; }
+  .proof { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  body { display: block; height: auto; }
+  .app { display: block; }
+  .side { border-right: 0; border-bottom: 1px solid var(--line); }
+  .list { max-height: 38vh; }
+  .work { overflow: visible; }
+  .main { padding: 22px 16px 36px; }
+  .proof { padding: 22px 16px 40px; }
+  .top { padding: 10px 14px; }
+  .search { flex: 1 1 100%; order: 9; }
+  .bus { flex-basis: 100%; order: 8; }
+  .hint { display: none; }
+  .rhead h1 { font-size: 22px; }
+}
+@media (max-width: 520px) {
+  .hide-sm { display: none; }
+  .bb { gap: 2px; }
+  .seg { font-size: 10.5px; padding: 0 2px; height: 40px; }
+  .bd { font-size: 11px; }
+  .bb-i { font-size: 9.5px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">d2d <span>report</span></div>
+  <select class="chipsel" id="chip" aria-label="Chip"></select>
+  <div class="bus" id="bus"></div>
+  <span class="pill" id="quotes" title="Quotes found word for word in the PDF text"></span>
+  <button class="pill" id="check" title="Step through items to check (n)"></button>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search registers and fields" autocomplete="off" spellcheck="false" aria-label="Search">
+    <kbd>/</kbd>
+  </div>
+  <button class="iconbtn" id="theme" title="Light / dark" aria-label="Toggle light or dark theme">
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+  </button>
+</header>
+
+<div class="app">
+  <aside class="side">
+    <div class="filters" role="group" aria-label="Filter registers">
+      <button data-filter="all" aria-pressed="true">All<span class="n" id="n-all"></span></button>
+      <button data-filter="check" aria-pressed="false">Needs check<span class="n" id="n-check"></span></button>
+      <button data-filter="used" aria-pressed="false">Used by driver<span class="n" id="n-used"></span></button>
+    </div>
+    <nav class="list" id="list" aria-label="Registers"></nav>
+    <div class="hint"><span><kbd>/</kbd> search</span><span><kbd>j</kbd> <kbd>k</kbd> move</span><span><kbd>&larr;</kbd> <kbd>&rarr;</kbd> fields</span><span><kbd>n</kbd> next to check</span></div>
+  </aside>
+  <div class="work">
+    <main class="main" id="main"></main>
+    <aside class="proof" id="proof" aria-label="Proof"></aside>
+  </div>
+</div>
+
+<script id="d2d-data" type="application/json">
+{
+  "sample": true,
+  "chips": [
+    {
+      "chip": "LIS3DH",
+      "vendor": "STMicroelectronics (sample excerpt)",
+      "bus": "I2C 0x18, 0x19 up to 400 kHz \u00b7 SPI mode 0, 3 up to 10 MHz",
+      "bus_source": {"page": 11, "quote": "The Slave ADdress (SAD) associated to the LIS3DH is 001100xb.", "status": "exact"},
+      "pdf": null,
+      "model": "claude-opus-5-5",
+      "seconds": 137,
+      "quotes": {"ok": 9, "total": 10},
+      "facts": {"correct": 24, "total": 24},
+      "generated": [],
+      "program": [
+        {"kind": "WT", "text": "power-up settle: 20 ms"},
+        {"kind": "RD", "text": "WHO_AM_I (1 byte)"},
+        {"kind": "WR", "text": "CTRL_REG1: ODR=5, Zen=1, Yen=1, Xen=1"},
+        {"kind": "RD", "text": "OUT_X_L..OUT_X_H (2 bytes)"},
+        {"kind": "WT", "text": "sample period: 100 ms"},
+        {"kind": "JP", "text": "repeat loop"}
+      ],
+      "issues": [],
+      "notes": ["Sample data: run `d2d report` to see your own chips here."],
+      "registers": [
+        {
+          "name": "WHO_AM_I", "address": "0x0F", "width": 8, "access": "ro", "reset": "0x33",
+          "description": "Device identification register.",
+          "source": {"page": 35, "quote": "WHO_AM_I 0 0 1 1 0 0 1 1", "status": "exact"},
+          "used": ["read"], "usage": ["Read once at start-up"], "driver_value": null,
+          "issues": [], "fields": []
+        },
+        {
+          "name": "CTRL_REG1", "address": "0x20", "width": 8, "access": "rw", "reset": "0x07",
+          "description": "Data rate selection and axis enable.",
+          "source": {"page": 35, "quote": "CTRL_REG1 ODR3 ODR2 ODR1 ODR0 LPen Zen Yen Xen", "status": "exact"},
+          "used": ["write"], "usage": ["Written at start-up: 0x57"], "driver_value": "0x57",
+          "issues": [],
+          "fields": [
+            {"name": "ODR[3:0]", "msb": 7, "lsb": 4, "access": "rw", "description": "Data rate selection.",
+             "values": [{"value": "0b0000", "meaning": "Power-down mode"}, {"value": "0b0001", "meaning": "1 Hz"}, {"value": "0b0101", "meaning": "100 Hz"}, {"value": "0b1001", "meaning": "1.344 kHz normal / 5.376 kHz low-power"}],
+             "source": {"page": 36, "quote": "ODR[3:0] Data rate selection. Default value: 0000", "status": "exact"}, "issues": []},
+            {"name": "LPen", "msb": 3, "lsb": 3, "access": "rw", "description": "Low-power mode enable.",
+             "values": [{"value": "0b0", "meaning": "Normal mode"}, {"value": "0b1", "meaning": "Low-power mode"}],
+             "source": {"page": 36, "quote": "LPen Low-power mode enable. Default value: 0", "status": "partial"},
+             "issues": [{"kind": "quote-partial", "text": "Only some of this quote's words were found together in the PDF text. Compare it with page 36 by hand before relying on it."}]},
+            {"name": "Zen", "msb": 2, "lsb": 2, "access": "rw", "description": "Z-axis enable.", "values": [],
+             "source": {"page": 36, "quote": "Zen Z-axis enable. Default value: 1", "status": "exact"}, "issues": []},
+            {"name": "Yen", "msb": 1, "lsb": 1, "access": "rw", "description": "Y-axis enable.", "values": [],
+             "source": {"page": 36, "quote": "Yen Y-axis enable. Default value: 1", "status": "exact"}, "issues": []},
+            {"name": "Xen", "msb": 0, "lsb": 0, "access": "rw", "description": "X-axis enable.", "values": [],
+             "source": {"page": 36, "quote": "Xen X-axis enable. Default value: 1", "status": "exact"}, "issues": []}
+          ]
+        },
+        {
+          "name": "OUT_X_L", "address": "0x28", "width": 8, "access": "ro", "reset": null,
+          "description": "X-axis acceleration data, low byte (two's complement, left-justified).",
+          "source": {"page": 42, "quote": "OUT_X_L, OUT_X_H X-axis acceleration data.", "status": "exact"},
+          "used": ["read"], "usage": ["Read every 100 ms"], "driver_value": null,
+          "issues": [{"kind": "note", "text": "Claude noted while reading: the datasheet gives the output format as left-justified, so the low byte's lower bits are zero in normal mode. Check the decoder shifts the value."}],
+          "fields": []
+        },
+        {
+          "name": "OUT_X_H", "address": "0x29", "width": 8, "access": "ro", "reset": null,
+          "description": "X-axis acceleration data, high byte.",
+          "source": {"page": 42, "quote": "OUT_X_L, OUT_X_H X-axis acceleration data.", "status": "exact"},
+          "used": ["read"], "usage": ["Read every 100 ms"], "driver_value": null, "issues": [], "fields": []
+        },
+        {
+          "name": "TEMP_CFG_REG", "address": "0x1F", "width": 8, "access": "rw", "reset": "0x00",
+          "description": "Temperature sensor and ADC enable.",
+          "source": {"page": 35, "quote": "TEMP_CFG_REG ADC_EN TEMP_EN", "status": "missing"},
+          "used": [], "usage": [], "driver_value": null,
+          "issues": [{"kind": "quote-missing", "text": "This quote wasn't found in the PDF text, so the value is unverified. Open page 35 and compare it by hand."}],
+          "fields": [
+            {"name": "ADC_EN", "msb": 7, "lsb": 7, "access": "rw", "description": "ADC enable.", "values": [], "source": {"page": 35, "quote": "ADC_EN ADC enable. Default value: 0", "status": "exact"}, "issues": []},
+            {"name": "TEMP_EN", "msb": 6, "lsb": 6, "access": "rw", "description": "Temperature sensor enable.", "values": [], "source": {"page": 35, "quote": "TEMP_EN Temperature sensor enable. Default value: 0", "status": "exact"}, "issues": []}
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- data ----------
+const DATA = JSON.parse(document.getElementById("d2d-data").textContent);
+const CHIPS = DATA.chips || [];
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hexInt = a => parseInt(String(a).replace(/^0x/i, ""), 16);
+
+function parseVal(v) {
+  if (v == null) return null;
+  const s = String(v).trim().toLowerCase().replace(/_/g, "");
+  if (/^0x[0-9a-f]+$/.test(s)) return parseInt(s.slice(2), 16);
+  if (/^0b[01]+$/.test(s)) return parseInt(s.slice(2), 2);
+  if (/^[0-9a-f]+h$/.test(s)) return parseInt(s.slice(0, -1), 16);
+  if (/^\d+$/.test(s)) return parseInt(s, 10);
+  return null;
+}
+function fmtBits(v, n) {
+  if (v == null) return "\u2014";
+  if (n === 1) return String(v);
+  if (n <= 4) return "0b" + v.toString(2).padStart(n, "0");
+  return "0x" + v.toString(16).toUpperCase().padStart(Math.ceil(n / 4), "0");
+}
+const fieldVal = (whole, f) => whole == null ? null : Math.floor(whole / 2 ** f.lsb) % 2 ** (f.msb - f.lsb + 1);
+
+const QSTATUS = { exact: "ok", moved: "check", partial: "check", missing: "missing" };
+const LABEL = { ok: "OK", check: "Check this", missing: "Quote missing", none: "No check" };
+function statusOf(item) {             // a register or field: its own quote and issues
+  const iss = item.issues || [];
+  if (iss.some(i => i.kind === "quote-missing") || item.source?.status === "missing") return "missing";
+  if (iss.length || ["partial", "moved"].includes(item.source?.status)) return "check";
+  return item.source?.status ? "ok" : "none";
+}
+function regStatus(r) {                // a register including its fields
+  const all = [statusOf(r), ...(r.fields || []).map(statusOf)];
+  if (all.includes("missing")) return "missing";
+  if (all.includes("check")) return "check";
+  return all.includes("none") && !all.includes("ok") ? "none" : "ok";
+}
+
+// Precompute per chip.
+for (const c of CHIPS) {
+  c.registers.sort((a, b) => hexInt(a.address) - hexInt(b.address) || a.name.localeCompare(b.name));
+  for (const r of c.registers) {
+    r.fields = (r.fields || []).slice().sort((a, b) => b.msb - a.msb);
+    r._st = regStatus(r);
+    r._reset = parseVal(r.reset);
+    r._drv = parseVal(r.driver_value);
+  }
+  // One queue entry per distinct issue: a note naming three registers is
+  // shown on each of them but counted once.
+  const q = [], seen = new Set();
+  const add = (reg, field, iss) => { const k = iss.kind + "|" + iss.text; if (!seen.has(k)) { seen.add(k); q.push({ reg, field, iss }); } };
+  (c.issues || []).forEach(iss => add(null, null, iss));
+  for (const r of c.registers) {
+    (r.issues || []).forEach(iss => add(r.name, null, iss));
+    r.fields.forEach(f => (f.issues || []).forEach(iss => add(r.name, f.name, iss)));
+  }
+  c._queue = q;
+}
+
+// ---------- state ----------
+const S = { chip: null, reg: null, field: null, filter: "all", q: "", pos: -1, active: null };
+const chip = () => CHIPS.find(c => c.chip === S.chip);
+const reg = () => chip()?.registers.find(r => r.name === S.reg) || null;
+const field = () => reg()?.fields.find(f => f.name === S.field) || null;
+
+// ---------- theme ----------
+const root = document.documentElement;
+try { const t = localStorage.getItem("d2d-theme"); if (t) root.dataset.theme = t; } catch {}
+$("#theme").addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("d2d-theme", root.dataset.theme); } catch {}
+});
+
+// ---------- top bar ----------
+const chipSel = $("#chip");
+chipSel.innerHTML = CHIPS.map(c => `<option value="${esc(c.chip)}">${esc(c.chip)}</option>`).join("");
+chipSel.addEventListener("change", () => openChip(chipSel.value));
+
+function renderTop() {
+  const c = chip();
+  $("#bus").textContent = c ? [c.vendor, c.bus].filter(Boolean).join("  \u00b7  ") : "";
+  $("#bus").title = $("#bus").textContent;
+  const q = c?.quotes || { ok: 0, total: 0 };
+  const qp = $("#quotes");
+  qp.className = "pill " + (q.total && q.ok === q.total ? "ok" : "warn");
+  qp.innerHTML = `<span class="dot"></span><span class="num">${q.ok}/${q.total}</span> quotes OK`;
+  renderCheckBtn();
+}
+function renderCheckBtn() {
+  const c = chip(), n = c ? c._queue.length : 0, b = $("#check");
+  b.disabled = !n;
+  b.className = "pill " + (n ? "warn" : "ok");
+  b.innerHTML = n
+    ? `<span class="dot"></span><span class="num">${n}</span> to check${S.pos >= 0 ? ` <span class="pos num">${S.pos + 1}/${n}</span>` : ""}`
+    : `<span class="dot"></span>Nothing to check`;
+}
+$("#check").addEventListener("click", () => nextCheck(1));
+
+// ---------- search ----------
+const qInput = $("#q");
+qInput.addEventListener("input", () => { S.q = qInput.value.trim().toLowerCase(); renderList(); });
+function matches(r) {
+  if (!S.q) return { ok: true };
+  const q = S.q, bare = q.replace(/^0x/, "");
+  if (r.name.toLowerCase().includes(q)) return { ok: true };
+  if (bare && r.address.toLowerCase().replace(/^0x/, "").startsWith(bare) && /^[0-9a-f]+$/.test(bare)) return { ok: true };
+  const hit = r.fields.filter(f => f.name.toLowerCase().includes(q));
+  if (hit.length) return { ok: true, via: hit.map(f => f.name).join(", ") };
+  if ((r.description || "").toLowerCase().includes(q)) return { ok: true, via: "in description" };
+  return { ok: false };
+}
+
+// ---------- register list ----------
+$$(".filters button").forEach(b => b.addEventListener("click", () => {
+  S.filter = b.dataset.filter;
+  $$(".filters button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  renderList();
+}));
+const used = r => (r.used || []).length > 0;
+function visible() {
+  const c = chip(); if (!c) return [];
+  return c.registers.filter(r =>
+    (S.filter === "all" || (S.filter === "check" ? r._st === "check" || r._st === "missing" : used(r))) && matches(r).ok);
+}
+function renderList() {
+  const c = chip(), el = $("#list");
+  if (!c) { el.innerHTML = `<div class="empty">No chips yet. Run <code>d2d build</code> on a datasheet.</div>`; return; }
+  $("#n-all").textContent = c.registers.length;
+  $("#n-check").textContent = c.registers.filter(r => r._st === "check" || r._st === "missing").length;
+  $("#n-used").textContent = c.registers.filter(used).length;
+  const rows = visible();
+  let h = "";
+  if (!S.q && S.filter === "all") {
+    const chipIss = (c.issues || []).length;
+    h += `<button class="ri ov" data-r="" aria-current="${S.reg === null}"><span class="a">\u2302</span>`
+      + `<span class="nm">Overview<small>${esc(c.chip)} \u00b7 bus, driver, notes</small></span>`
+      + (chipIss ? `<span class="st check">Check this</span>` : "<span></span>") + `</button>`;
+  }
+  for (const r of rows) {
+    const m = matches(r);
+    const tag = (r.used || []).map(u => u === "write" ? "wr" : "rd").join(" ");
+    h += `<button class="ri" data-r="${esc(r.name)}" aria-current="${S.reg === r.name}">`
+      + `<span class="a">${esc(r.address)}</span>`
+      + `<span class="nm">${esc(r.name)}${tag ? `<span class="use">${tag}</span>` : ""}${m.via ? `<small>${esc(m.via)}</small>` : ""}</span>`
+      + `<span class="st ${r._st}">${LABEL[r._st]}</span></button>`;
+  }
+  if (!rows.length) h += `<div class="empty">${S.q ? `No registers match \u201c${esc(qInput.value.trim())}\u201d.<br>Press <kbd>Esc</kbd> to clear.` : "Nothing here."}</div>`;
+  el.innerHTML = h;
+}
+$("#list").addEventListener("click", e => {
+  const b = e.target.closest(".ri"); if (!b) return;
+  S.pos = -1; S.active = null;
+  select(b.dataset.r || null, null);
+});
+function markList(scroll) {
+  $$(".ri", $("#list")).forEach(b => {
+    const on = (b.dataset.r || null) === S.reg;
+    b.setAttribute("aria-current", String(on));
+    if (on && scroll) b.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
+
+// ---------- register view ----------
+function bitbar(r) {
+  const W = r.width || 8, cols = `44px repeat(${W}, minmax(0, 1fr))`;
+  const owner = new Array(W).fill(-1);
+  r.fields.forEach((f, i) => { for (let b = f.lsb; b <= Math.min(f.msb, W - 1); b++) owner[b] = i; });
+  const sel = field();
+  let h = `<div class="bb" style="grid-template-columns:${cols}"><div class="bb-l">bit</div>`;
+  for (let b = W - 1; b >= 0; b--) h += `<div class="bb-i">${b}</div>`;
+  h += `<div class="bb-l">field</div>`;
+  if (!r.fields.length) {
+    h += `<button class="seg ${!sel ? "sel" : ""}" style="grid-column:span ${W}" data-f="" title="${esc(r.name)}">${esc(r.name)} [${W - 1}:0]</button>`;
+  } else {
+    for (let b = W - 1; b >= 0;) {
+      const i = owner[b]; let e = b;
+      while (e - 1 >= 0 && owner[e - 1] === i) e--;
+      const span = b - e + 1;
+      if (i < 0) h += `<div class="seg rsv" style="grid-column:span ${span}" title="Bits ${b === e ? b : b + ":" + e}: not described">\u2014</div>`;
+      else {
+        const f = r.fields[i], st = statusOf(f);
+        const cls = ["seg", sel === f ? "sel" : "", st === "check" || st === "missing" ? "flag" : "", st === "missing" ? "miss" : ""].join(" ");
+        h += `<button class="${cls}" style="grid-column:span ${span}" data-f="${esc(f.name)}" title="${esc(f.name)}">${esc(f.name.replace(/\[\d+(:\d+)?\]$/, ""))}</button>`;
+      }
+      b = e - 1;
+    }
+  }
+  const row = (label, whole, other) => {
+    let s = `<div class="bb-l">${label}</div>`;
+    for (let b = W - 1; b >= 0; b--) {
+      const v = whole == null ? null : Math.floor(whole / 2 ** b) % 2;
+      const inSel = sel && b <= sel.msb && b >= sel.lsb;
+      const diff = other != null && whole != null && v !== Math.floor(other / 2 ** b) % 2;
+      s += `<div class="bd ${inSel ? "in" : ""} ${diff ? "diff" : ""}">${v == null ? "\u00b7" : v}</div>`;
+    }
+    return s;
+  };
+  h += row("reset", r._reset, null);
+  if (r._drv != null) h += row("driver", r._drv, r._reset);
+  h += `</div><div class="bitinfo" id="bitinfo"></div>`;
+  return h;
+}
+function fieldInfo(r, f) {
+  if (!f) {
+    const parts = [`<b>${esc(r.name)}</b>`, `${r.width} bits`, esc(r.access), `reset ${esc(r.reset ?? "\u2014")}`];
+    if (r.driver_value) parts.push(`driver ${esc(r.driver_value)}`);
+    return parts.join(" \u00b7 ");
+  }
+  const n = f.msb - f.lsb + 1;
+  const parts = [`Bits ${f.msb === f.lsb ? f.msb : f.msb + ":" + f.lsb}`, `<b>${esc(f.name)}</b>`, esc(f.access || r.access), `reset ${fmtBits(fieldVal(r._reset, f), n)}`];
+  if (r._drv != null) parts.push(`driver ${fmtBits(fieldVal(r._drv, f), n)}`);
+  return parts.join(" \u00b7 ");
+}
+function fieldTable(r) {
+  if (!r.fields.length) return `<p class="muted">This register is one value with no separate fields.</p>`;
+  const hasDrv = r._drv != null;
+  let h = `<table class="tbl"><thead><tr><th>Bits</th><th>Name</th><th class="hide-sm">R/W</th><th class="hide-sm">Reset</th>`
+    + `<th>Driver value</th><th>Status</th></tr></thead><tbody>`;
+  for (const f of r.fields) {
+    const n = f.msb - f.lsb + 1, st = statusOf(f);
+    h += `<tr data-f="${esc(f.name)}" aria-selected="${S.field === f.name}">`
+      + `<td class="mono">${f.msb === f.lsb ? f.msb : f.msb + ":" + f.lsb}</td>`
+      + `<td class="fname">${esc(f.name)}${f.description ? `<span class="fdesc">${esc(f.description)}</span>` : ""}</td>`
+      + `<td class="hide-sm mono">${esc(f.access || r.access)}</td>`
+      + `<td class="hide-sm mono">${fmtBits(fieldVal(r._reset, f), n)}</td>`
+      + `<td class="mono ${hasDrv ? "drvv" : "muted"}">${hasDrv ? fmtBits(fieldVal(r._drv, f), n) : "\u2014"}</td>`
+      + `<td><span class="st ${st}">${LABEL[st]}</span></td></tr>`;
+  }
+  return h + `</tbody></table>`;
+}
+function renderReg(r) {
+  const tags = (r.usage || []).map(u => `<span class="tag drv">${esc(u)}</span>`).join("")
+    || `<span class="tag">Not used by the driver</span>`;
+  return `<div class="fade"><p class="eyebrow">Register</p>
+    <div class="rhead"><h1>${esc(r.name)}</h1>
+      <button class="addr" id="addr" title="Copy address">${esc(r.address)}<span class="copied">Copied</span></button></div>
+    <div class="meta"><span><b>${r.width}</b>-bit</span><span>access <b>${esc(r.access)}</b></span>
+      <span>reset <b class="mono">${esc(r.reset ?? "\u2014")}</b></span>
+      <span><span class="st ${r._st}">${LABEL[r._st]}</span></span></div>
+    ${r.description ? `<p class="desc">${esc(r.description)}</p>` : ""}
+    <div class="uses">${tags}</div>
+    <section class="block"><h2>Bits, MSB to LSB</h2>${bitbar(r)}</section>
+    <section class="block"><h2>Fields</h2>${fieldTable(r)}</section></div>`;
+}
+function renderOverview(c) {
+  const facts = c.facts ? `${c.facts.correct}/${c.facts.total}` : "\u2014";
+  const cards = [[c.registers.length, "registers"], [`${c.quotes.ok}/${c.quotes.total}`, "quotes found in the PDF"],
+    [facts, "facts vs hand-checked reference"], [c.seconds ? `${Math.round(c.seconds)} s` : "\u2014", "to extract" + (c.model ? ` (${c.model})` : "")]];
+  const prog = (c.program || []).map(o => `<li><span class="k">${esc(o.kind)}</span><span>${esc(o.text)}</span></li>`).join("");
+  const notes = (c.notes || []).map((n, i) => `<li data-n="${i}">${esc(n)}</li>`).join("");
+  const files = (c.generated || []).map(f => `<a class="tag" href="${esc(f)}" target="_blank">${esc(f.split("/").pop())}</a>`).join("");
+  return `<div class="fade">
+    ${DATA.sample ? `<div class="banner">Sample data. Run <code>d2d report</code> to open this page with your extracted chips.</div>` : ""}
+    <p class="eyebrow">Chip overview</p>
+    <div class="rhead"><h1>${esc(c.chip)}</h1></div>
+    <div class="meta"><span>${esc(c.vendor || "")}</span><span>${esc(c.bus || "")}</span></div>
+    <div class="cards">${cards.map(([v, k]) => `<div class="card"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("")}</div>
+    ${c.driver_error ? `<section class="block"><h2>Driver</h2><div class="callout check"><h3>No driver built</h3><p>${esc(c.driver_error)}</p></div></section>` : ""}
+    ${prog ? `<section class="block"><h2>Driver program</h2><ol class="steps">${prog}</ol></section>` : ""}
+    ${files ? `<section class="block"><h2>Generated files</h2><div class="files">${files}</div></section>` : ""}
+    ${notes ? `<section class="block"><h2>What Claude noted in the datasheet</h2><ul class="notes">${notes}</ul></section>` : ""}
+  </div>`;
+}
+function renderMain(scrollTop) {
+  const c = chip(), r = reg(), el = $("#main");
+  if (!c) { el.innerHTML = `<div class="empty">No data.</div>`; return; }
+  el.innerHTML = r ? renderReg(r) : renderOverview(c);
+  if (scrollTop) el.scrollTop = 0;
+  if (r) {
+    $("#bitinfo").innerHTML = fieldInfo(r, field());
+    $("#addr").addEventListener("click", e => copy(r.address, e.currentTarget));
+  }
+  if (!r && S.active && S.active.reg === null) {
+    const li = $(`.notes li[data-n="${S.active.iss.note ?? -1}"]`);
+    if (li) li.classList.add("active");
+  }
+}
+$("#main").addEventListener("click", e => {
+  const t = e.target.closest("[data-f]"); if (!t) return;
+  S.pos = -1; S.active = null; renderCheckBtn();
+  select(S.reg, t.dataset.f || null, { keepMain: true });
+});
+$("#main").addEventListener("mouseover", e => {
+  const r = reg(), info = $("#bitinfo"); if (!r || !info) return;
+  const t = e.target.closest(".seg");
+  if (!t) return;
+  if (t.classList.contains("rsv")) { info.innerHTML = esc(t.title); return; }
+  info.innerHTML = fieldInfo(r, r.fields.find(f => f.name === t.dataset.f) || null);
+});
+$("#main").addEventListener("mouseout", e => {
+  const r = reg(), info = $("#bitinfo");
+  if (r && info && e.target.closest(".seg") && !e.relatedTarget?.closest?.(".seg")) info.innerHTML = fieldInfo(r, field());
+});
+
+// Update selection classes in place (no re-render) so the click feels instant.
+function markMain() {
+  const r = reg(); if (!r) return;
+  const f = field();
+  $$(".seg[data-f]").forEach(s => s.classList.toggle("sel", f ? s.dataset.f === f.name : s.dataset.f === ""));
+  $$(".tbl tbody tr").forEach(tr => {
+    const on = !!f && tr.dataset.f === f.name;
+    tr.setAttribute("aria-selected", String(on));
+    if (on) tr.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+  const W = r.width;
+  const cells = $$(".bb .bd");
+  cells.forEach((d, k) => { const b = W - 1 - (k % W); d.classList.toggle("in", !!f && b <= f.msb && b >= f.lsb); });
+  $("#bitinfo").innerHTML = fieldInfo(r, f);
+}
+
+// ---------- proof panel ----------
+const ISSUE_TITLE = {
+  "quote-missing": "Quote not found in the PDF", "quote-partial": "Quote only partly found",
+  "quote-moved": "Found on a different page", "note": "Noted by Claude while reading",
+  "rule": "Failed a rule check", "reference": "Differs from the hand-checked reference",
+};
+const extIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>`;
+function verifyLine(src) {
+  const s = src?.status, p = src?.page;
+  if (s === "exact") return ["ok", `Found word for word in the PDF text${p ? ` on page ${p}` : ""}.`];
+  if (s === "moved") return ["check", `Found word for word, but on page ${src.found_page ?? "?"}, not page ${p}.`];
+  if (s === "partial") return ["check", "Only part of this quote was found in the PDF text."];
+  if (s === "missing") return ["missing", "Not found in the PDF text."];
+  return ["none", "No quote check was recorded for this item."];
+}
+function proofFor(item, title, sub) {
+  const c = chip(), src = item.source || {};
+  const [vs, vt] = verifyLine(src);
+  const page = src.status === "moved" && src.found_page ? src.found_page : src.page;
+  const link = c.pdf && page
+    ? `<a class="btn" href="${esc(c.pdf)}#page=${page}" target="_blank" rel="noopener">${extIcon}Open PDF at page ${page}</a>`
+    : `<span class="btn off" aria-disabled="true">${extIcon}Open PDF${page ? ` at page ${page}` : ""}</span>
+       <p class="small">${c.pdf ? "No page given for this quote." : "Put the datasheet PDF in <code>datasheets/</code> to enable this link."}</p>`;
+  const issues = (item.issues || []).map((iss, i) => {
+    const active = S.active && S.active.iss === iss;
+    const sev = iss.kind === "quote-missing" ? "missing" : "check";
+    return `<div class="callout ${sev} ${active ? "active" : ""}" data-i="${i}"><h3>${esc(ISSUE_TITLE[iss.kind] || "Check this")}</h3><p>${esc(iss.text)}</p></div>`;
+  }).join("");
+  const good = !issues && vs === "ok" ? `<div class="callout good"><h3>Nothing to check</h3><p>The quote is in the PDF and no rule or reference check flagged it.</p></div>` : "";
+  let extra = "";
+  if (item.values?.length) {
+    const r = reg(), n = item.msb - item.lsb + 1, dv = r ? fieldVal(r._drv, item) : null;
+    extra += `<div class="psec"><h4>Values</h4><ul class="vals">${item.values.map(v => {
+      const on = dv != null && parseVal(v.value) === dv;
+      return `<li class="${on ? "on" : ""}"><code>${esc(v.value)}</code><span>${esc(v.meaning)}${on ? " \u2190 driver" : ""}</span></li>`;
+    }).join("")}</ul></div>`;
+  }
+  if (item.description) extra += `<div class="psec"><h4>What the datasheet says</h4><p>${esc(item.description)}</p></div>`;
+  return `<div class="fade"><p class="eyebrow">Proof</p>
+    <p class="ptitle">${esc(title)}${sub ? ` <span>\u203a ${esc(sub)}</span>` : ""}</p>
+    ${src.quote ? `<blockquote class="quote ${vs}">${esc(src.quote)}</blockquote>` : `<p class="muted">No quote recorded.</p>`}
+    <div class="verify ${vs}"><span class="dot"></span><span>${vt}</span></div>
+    ${link}${issues}${good}${extra}</div>`;
+}
+function renderProof() {
+  const c = chip(), r = reg(), f = field(), el = $("#proof");
+  if (!c) { el.innerHTML = ""; return; }
+  if (r) el.innerHTML = f ? proofFor(f, r.name, f.name) : proofFor(r, r.name);
+  else {
+    const chipIss = S.active && S.active.reg === null ? [S.active.iss] : [];
+    el.innerHTML = proofFor({ source: c.bus_source, issues: chipIss, description: c.bus }, c.chip, "bus and address");
+  }
+  const act = $(".callout.active", el);
+  if (act) act.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+// ---------- selection ----------
+function select(regName, fieldName, opt = {}) {
+  const regChanged = regName !== S.reg;
+  S.reg = regName; S.field = fieldName;
+  if (regChanged || !opt.keepMain) renderMain(regChanged); else markMain();
+  renderProof();
+  markList(true);
+  writeHash();
+}
+function openChip(name, regName = null, fieldName = null) {
+  S.chip = name; S.pos = -1; S.active = null;
+  chipSel.value = name;
+  renderTop(); renderList();
+  const c = chip();
+  const r = regName && c.registers.find(x => x.name.toLowerCase() === regName.toLowerCase());
+  const f = r && fieldName && r.fields.find(x => x.name.toLowerCase() === fieldName.toLowerCase());
+  S.reg = undefined;                      // force a full render
+  select(r ? r.name : null, f ? f.name : null);
+}
+function move(d) {
+  const ids = [...(S.q || S.filter !== "all" ? [] : [null]), ...visible().map(r => r.name)];
+  if (!ids.length) return;
+  let i = ids.indexOf(S.reg);
+  i = i < 0 ? (d > 0 ? 0 : ids.length - 1) : Math.max(0, Math.min(ids.length - 1, i + d));
+  S.pos = -1; S.active = null; renderCheckBtn();
+  select(ids[i], null);
+}
+function moveField(d) {
+  const r = reg(); if (!r || !r.fields.length) return;
+  const i = r.fields.findIndex(f => f.name === S.field);
+  const j = i < 0 ? (d > 0 ? 0 : r.fields.length - 1) : i + d;
+  S.pos = -1; S.active = null; renderCheckBtn();
+  select(r.name, j < 0 || j >= r.fields.length ? null : r.fields[j].name, { keepMain: true });
+}
+function nextCheck(d) {
+  const q = chip()?._queue || []; if (!q.length) return;
+  S.pos = S.pos < 0 ? (d > 0 ? 0 : q.length - 1) : (S.pos + d + q.length) % q.length;
+  S.active = q[S.pos];
+  renderCheckBtn();
+  const keep = S.active.reg === S.reg && S.active.reg !== null;
+  if (S.active.reg === null) S.reg = undefined;  // re-render overview to highlight the note
+  select(S.active.reg, S.active.field, { keepMain: keep });
+  const b = $("#check"); b.classList.remove("ping"); void b.offsetWidth; b.classList.add("ping");
+}
+
+// ---------- copy ----------
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement("textarea");
+    t.value = text; t.style.cssText = "position:fixed;opacity:0";
+    document.body.append(t); t.select(); document.execCommand("copy"); t.remove();
+  }
+  const tip = $(".copied", btn); if (!tip) return;
+  tip.classList.add("show"); clearTimeout(btn._t);
+  btn._t = setTimeout(() => tip.classList.remove("show"), 1300);
+}
+
+// ---------- URL hash: #chip=lis3dh&reg=CTRL_REG1&field=ODR ----------
+function writeHash() {
+  const p = new URLSearchParams();
+  if (S.chip) p.set("chip", S.chip.toLowerCase());
+  if (S.reg) p.set("reg", S.reg);
+  if (S.field) p.set("field", S.field);
+  history.replaceState(null, "", "#" + p.toString());
+}
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  return { chip: p.get("chip"), reg: p.get("reg"), field: p.get("field") };
+}
+
+window.addEventListener("hashchange", () => {
+  const h = readHash(); if (!h.chip) return;
+  const c = CHIPS.find(x => x.chip.toLowerCase() === h.chip.toLowerCase()); if (!c) return;
+  if (c.chip === S.chip && (h.reg || null) === S.reg && (h.field || null) === S.field) return;
+  if (c.chip !== S.chip) openChip(c.chip, h.reg, h.field);
+  else {
+    const r = c.registers.find(x => x.name.toLowerCase() === (h.reg || "").toLowerCase());
+    const f = r && h.field ? r.fields.find(x => x.name.toLowerCase() === h.field.toLowerCase()) : null;
+    S.pos = -1; S.active = null; renderCheckBtn();
+    select(r ? r.name : null, f ? f.name : null);
+  }
+});
+
+// ---------- keyboard ----------
+document.addEventListener("keydown", e => {
+  const inInput = !!e.target.matches?.("input, textarea, select");
+  if (e.key === "/" && !inInput) { e.preventDefault(); qInput.focus(); qInput.select(); return; }
+  if (e.key === "Escape") {
+    if (qInput.value || document.activeElement === qInput) { qInput.value = ""; S.q = ""; renderList(); markList(true); qInput.blur(); }
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (inInput) {
+    if (e.target === qInput && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); move(e.key === "ArrowDown" ? 1 : -1); }
+    if (e.target === qInput && e.key === "Enter") { const first = visible()[0]; if (first) { select(first.name, null); qInput.blur(); } }
+    return;
+  }
+  if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); move(1); }
+  else if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+  else if (e.key === "ArrowRight" || e.key === "l") { e.preventDefault(); moveField(1); }
+  else if (e.key === "ArrowLeft" || e.key === "h") { e.preventDefault(); moveField(-1); }
+  else if (e.key === "n" || e.key === "N") { e.preventDefault(); nextCheck(e.shiftKey ? -1 : 1); }
+});
+
+// ---------- start ----------
+if (!CHIPS.length) {
+  $("#main").innerHTML = `<div class="empty">No extracted chips yet. Run <code>d2d build datasheets/&lt;chip&gt;.pdf</code>, then <code>d2d report</code>.</div>`;
+  renderTop(); renderList();
+} else {
+  const h = readHash();
+  const want = (h.chip || DATA.initial || "").toLowerCase();
+  const c = CHIPS.find(x => x.chip.toLowerCase() === want) || CHIPS[0];
+  openChip(c.chip, h.chip ? h.reg : null, h.chip ? h.field : null);
+}
+})();
+</script>
+</body>
+</html>
