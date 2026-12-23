@@ -18,6 +18,9 @@ KEYWORDS = {
     "reset value": 4, "reset state": 4, "bit": 1, "read/write": 2, "r/w": 2,
     "slave address": 4, "device address": 4, "i2c address": 4, "spi": 1, "i²c": 1, "i2c": 1,
     "cpol": 3, "cpha": 3, "clock polarity": 3, "multibyte": 3, "multiple-byte": 3,
+    # Bus timing tables give the maximum clock rates
+    "timing": 3, "spi clock": 4, "clock frequency": 4, "clock input frequency": 2,
+    "serial clock": 3, "min typ max": 2, "sclk": 1, "f_spi": 3, "fsclk": 3, "f sclk": 3,
 }
 HEX_ADDR = re.compile(r"\b0x[0-9A-Fa-f]{2}\b|\b[0-9A-F]{2}h\b")
 # Register description headings and field tables, e.g. "Register 0xF4", "osrs_t[2:0]", "Bit 7, 6, 5"
