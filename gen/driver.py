@@ -75,7 +75,10 @@ class DriverSpec(BaseModel):
 # --- compile to sequencer ops ------------------------------------------------
 
 WR, RD, WT, JP = "WR", "RD", "WT", "JP"
-MAX_ARG = 255
+MAX_COUNT = 255          # registers per READ op (8-bit count field)
+MAX_WAIT = 65535         # units per WAIT op (16-bit arg)
+MAX_OPS = 256            # sequencer program steps (8-bit PC)
+WIDTHS = (8, 16)         # register widths the bus masters can move
 
 
 @dataclass
@@ -84,6 +87,7 @@ class Op:
     addr: int
     arg: int
     comment: str = ""
+    wide: bool = False   # 16-bit accesses
 
 
 @dataclass
@@ -93,26 +97,52 @@ class Program:
     loop_start: int
 
 
-def _check_width(rm: RegMap, name: str) -> None:
+def _width(rm: RegMap, name: str) -> int:
     reg = rm.reg(name)
-    if reg.width != 8:
+    if reg.width not in WIDTHS:
         raise RegMapError(
-            f"{reg.name} is a {reg.width}-bit register; generated drivers support 8-bit registers only "
-            f"so far. The register map itself is fine: see ir/{rm.chip.lower()}.json and the C header.")
+            f"{reg.name} is a {reg.width}-bit register; generated drivers support 8- and 16-bit registers. "
+            f"The register map itself is fine: see ir/{rm.chip.lower()}.json and the C header.")
+    return reg.width
+
+
+def _range_width(rm: RegMap, start: int, count: int, what: str) -> int:
+    """All listed registers in a read range must have the same width."""
+    widths = {r.width for a in range(start, start + count) if (r := rm.at(a)) is not None}
+    if len(widths) > 1:
+        raise RegMapError(f"read {what}: mixes {' and '.join(f'{w}-bit' for w in sorted(widths))} registers; "
+                          f"split it into one read per width")
+    return widths.pop() if widths else 8
+
+
+def wire_value(rm: RegMap, value: int, width: int) -> int:
+    """Value as the bus master sends it: first byte on the wire in the high half."""
+    if width == 16 and rm.ir.bus.byte_order == "lsb_first":
+        return ((value & 0xFF) << 8) | (value >> 8)
+    return value
 
 
 def _resolve_step(step: Step, rm: RegMap, wait_unit_ms: float) -> list[Op]:
-    if isinstance(step, (WriteStep, ReadStep)):
-        _check_width(rm, step.write if isinstance(step, WriteStep) else step.read)
-        if isinstance(step, ReadStep) and step.through:
-            _check_width(rm, step.through)
     if isinstance(step, WriteStep):
+        width = _width(rm, step.write)
         if step.value is not None and step.fields:
             raise RegMapError(f"write {step.write}: give fields or value, not both")
-        value = parse_value(step.value) if step.value is not None else rm.encode(step.write, step.fields)
-        what = ", ".join(f"{k}={v}" for k, v in step.fields.items()) or f"0x{value:02X}"
-        return [Op(WR, rm.addr(step.write), value, f"{rm.reg(step.write).name}: {what}")]
+        if step.value is not None:
+            if rm.reg(step.write).access.value == "ro":
+                raise RegMapError(f"{rm.reg(step.write).name} is read-only")
+            value = parse_value(step.value)
+            if not 0 <= value < 1 << width:
+                raise RegMapError(f"write {rm.reg(step.write).name}: value {value} does not fit in {width} bits")
+        else:
+            value = rm.encode(step.write, step.fields)
+        digits = width // 4
+        what = ", ".join(f"{k}={v}" for k, v in step.fields.items()) or f"0x{value:0{digits}X}"
+        return [Op(WR, rm.addr(step.write), wire_value(rm, value, width), f"{rm.reg(step.write).name}: {what}",
+                   wide=width == 16)]
     if isinstance(step, ReadStep):
+        _width(rm, step.read)
+        if step.through:
+            _width(rm, step.through)
         start = rm.addr(step.read)
         if step.through is not None:
             if step.count is not None:
@@ -125,10 +155,14 @@ def _resolve_step(step: Step, rm: RegMap, wait_unit_ms: float) -> list[Op]:
         else:
             count = step.count or 1
             what = rm.reg(step.read).name
+        if count < 1:
+            raise RegMapError(f"read {step.read}: count must be at least 1")
+        width = _range_width(rm, start, count, what)
+        unit = "byte" if width == 8 else "word"
         ops = []
-        for off in range(0, count, MAX_ARG):
-            n = min(MAX_ARG, count - off)
-            ops.append(Op(RD, start + off, n, f"{what} ({n} byte{'s' if n > 1 else ''})"))
+        for off in range(0, count, MAX_COUNT):
+            n = min(MAX_COUNT, count - off)
+            ops.append(Op(RD, start + off, n, f"{what} ({n} {unit}{'s' if n > 1 else ''})", wide=width == 16))
         return ops
     return _waits(step.wait_ms, wait_unit_ms, "wait")
 
@@ -137,13 +171,13 @@ def _waits(ms: float, unit_ms: float, why: str) -> list[Op]:
     units = round(ms / unit_ms)
     ops = []
     while units > 0:
-        n = min(MAX_ARG, units)
+        n = min(MAX_WAIT, units)
         ops.append(Op(WT, 0, n, f"{why}: {n * unit_ms:g} ms"))
         units -= n
     return ops
 
 
-def compile_program(spec: DriverSpec, rm: RegMap, wait_unit_ms: float = 4.0, max_ops: int = 32) -> Program:
+def compile_program(spec: DriverSpec, rm: RegMap, wait_unit_ms: float = 4.0, max_ops: int = MAX_OPS) -> Program:
     if spec.bus == "i2c" and spec.i2c_address is not None:
         addrs = [parse_value(a) for a in rm.ir.bus.i2c_addresses]
         if addrs and parse_value(spec.i2c_address) not in addrs:
@@ -157,5 +191,6 @@ def compile_program(spec: DriverSpec, rm: RegMap, wait_unit_ms: float = 4.0, max
     ops += _waits(spec.period_ms, wait_unit_ms, "sample period")
     ops.append(Op(JP, 0, loop_start, "repeat loop"))
     if len(ops) > max_ops:
-        raise RegMapError(f"program needs {len(ops)} ops; the sequencer ROM holds {max_ops}")
+        raise RegMapError(f"program needs {len(ops)} steps; the sequencer holds {max_ops}. "
+                          f"Merge reads of neighbouring registers with 'through', or drop steps")
     return Program(spec.chip, ops, loop_start)

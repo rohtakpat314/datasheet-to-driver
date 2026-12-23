@@ -1,21 +1,29 @@
 """Generate the reg_sequencer program ROM (SystemVerilog) from a compiled Program.
 
 The module has the same name and ports as a hand-written program, so it drops
-into sensor_system unchanged.
+into sensor_system unchanged. Op word: {opcode, wide, addr[7:0], arg[15:0]}.
 """
 
 from __future__ import annotations
 
-from .driver import Program
+from .driver import MAX_OPS, Program
+
+PC_W = 8
 
 
 def module_name(chip: str) -> str:
     return f"{chip.lower()}_program"
 
 
-def generate(prog: Program, pc_w: int = 5) -> str:
-    if len(prog.ops) > (1 << pc_w):
-        raise ValueError(f"{len(prog.ops)} ops do not fit a {pc_w}-bit PC")
+def _arg(op) -> str:
+    if op.kind == "WR":
+        return f"16'h{op.arg:04X}" if op.wide else f"16'h{op.arg:02X}"
+    return f"16'd{op.arg}"
+
+
+def generate(prog: Program) -> str:
+    if len(prog.ops) > MAX_OPS:
+        raise ValueError(f"{len(prog.ops)} ops do not fit the {MAX_OPS}-step sequencer")
     name = module_name(prog.chip)
     lines = [
         f"// {prog.chip} program for reg_sequencer.",
@@ -25,24 +33,25 @@ def generate(prog: Program, pc_w: int = 5) -> str:
         "`default_nettype none",
         "",
         f"module {name} (",
-        f"    input  wire  [{pc_w - 1}:0]  pc,",
-        "    output logic [17:0] op",
+        f"    input  wire  [{PC_W - 1}:0]  pc,",
+        "    output logic [26:0] op",
         ");",
         "",
         "    localparam logic [1:0] WR = 2'd0, RD = 2'd1, WT = 2'd2, JP = 2'd3;",
+        "    localparam logic       B8 = 1'b0, B16 = 1'b1;  // 8- or 16-bit accesses",
         "",
         "    always_comb begin",
         "        case (pc)",
     ]
     *body, last = prog.ops
     for i, op in enumerate(body):
-        arg = f"8'h{op.arg:02X}" if op.kind == "WR" else f"8'd{op.arg}"
         mark = "   <- loop start" if i == prog.loop_start else ""
-        lines.append(f"            {pc_w}'d{i}:{' ' * (5 - len(str(i)))}op = {{{op.kind}, 8'h{op.addr:02X}, {arg}}};"
-                     f"  // {op.comment}{mark}")
+        size = "B16" if op.wide else "B8"
+        lines.append(f"            {PC_W}'d{i}:{' ' * (5 - len(str(i)))}"
+                     f"op = {{{op.kind}, {size}, 8'h{op.addr:02X}, {_arg(op)}}};  // {op.comment}{mark}")
     assert last.kind == "JP"
     lines += [
-        f"            default: op = {{JP, 8'h00, 8'd{last.arg}}};  // {last.comment}",
+        f"            default: op = {{JP, B8, 8'h00, 16'd{last.arg}}};  // {last.comment}",
         "        endcase",
         "    end",
         "",
