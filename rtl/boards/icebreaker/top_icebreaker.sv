@@ -8,6 +8,11 @@
 
 `default_nettype none
 
+// 7-bit I2C address of the sensor; the build script sets it for generated drivers.
+`ifndef SENSOR_I2C_ADDR
+`define SENSOR_I2C_ADDR 7'h76
+`endif
+
 module top_icebreaker (
     input  wire CLK,      // 12 MHz
     input  wire BTN_N,
@@ -60,7 +65,7 @@ module top_icebreaker (
         .I2C_HZ   (100_000),
         .BAUD     (115_200),
         .WAIT_UNIT(48_000),     // 4 ms
-        .DEV_ADDR (7'h76)       // 0x77 if the breakout's SDO pin is tied high
+        .DEV_ADDR (`SENSOR_I2C_ADDR)  // BME280: 0x77 if the breakout's SDO pin is tied high
     ) u_sys (
         .clk     (clk),
         .rst     (rst),

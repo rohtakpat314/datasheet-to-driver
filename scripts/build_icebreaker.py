@@ -84,6 +84,9 @@ def main() -> int:
             top, pcf_src = "top_icebreaker_spi", PCF_SPI
         else:
             sources[sources.index(RTL / "programs" / "bme280_program.sv")] = rom
+            spec = json.loads((ROOT / "drivers" / f"{chip}.json").read_text())
+            if spec.get("i2c_address"):
+                defines += f"-DSENSOR_I2C_ADDR={int(spec['i2c_address'], 16)} "
         OUT = ROOT / "build" / f"icebreaker_{chip}_generated"
         print(f"Using generated {bus.upper()} driver: {rom.parent.relative_to(ROOT)}")
 
