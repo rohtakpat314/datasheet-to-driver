@@ -1,6 +1,6 @@
 {
   "chip": "ADXL345",
-  "vendor": "",
+  "vendor": "Analog Devices",
   "bus": {
     "protocols": [
       "i2c",
@@ -10,7 +10,7 @@
       "0x1D",
       "0x53"
     ],
-    "i2c_max_hz": null,
+    "i2c_max_hz": 400000,
     "spi_modes": [
       3
     ],
@@ -18,10 +18,10 @@
     "spi_read_bit": 7,
     "spi_read_is_one": true,
     "spi_multibyte_bit": 6,
-    "spi_address_bits": null,
+    "spi_address_bits": 6,
     "source": {
-      "page": null,
-      "quote": "reference: serial interface"
+      "page": 14,
+      "quote": "The maximum SPI clock speed is 5 MHz with 100 pF maximum loading"
     }
   },
   "registers": [
@@ -31,11 +31,24 @@
       "width": 8,
       "access": "ro",
       "reset": "0xE5",
-      "description": "",
+      "description": "Device ID; holds a fixed device ID code of 0xE5 (345 octal).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x00 DEVID reset 0xE5"
+        "page": 23,
+        "quote": "0x00 0 DEVID R 11100101 Device ID"
+      }
+    },
+    {
+      "name": "Reserved",
+      "address": "0x01",
+      "width": 8,
+      "access": "ro",
+      "reset": null,
+      "description": "Reserved range 0x01 to 0x1C; do not access.",
+      "fields": [],
+      "source": {
+        "page": 23,
+        "quote": "0x01 to 0x1C 1 to 28 Reserved Reserved; do not access"
       }
     },
     {
@@ -44,11 +57,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Tap threshold, unsigned, 62.5 mg/LSB (0xFF = 16 g). A value of 0 may result in undesirable behavior if tap interrupts are enabled.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x1D THRESH_TAP reset 0x00"
+        "page": 23,
+        "quote": "0x1D 29 THRESH_TAP R/W 00000000 Tap threshold"
       }
     },
     {
@@ -57,11 +70,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "X-axis offset, twos complement, 15.6 mg/LSB (0x7F = 2 g), added to acceleration data.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x1E OFSX reset 0x00"
+        "page": 23,
+        "quote": "0x1E 30 OFSX R/W 00000000 X-axis offset"
       }
     },
     {
@@ -70,11 +83,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Y-axis offset, twos complement, 15.6 mg/LSB (0x7F = 2 g), added to acceleration data.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x1F OFSY reset 0x00"
+        "page": 23,
+        "quote": "0x1F 31 OFSY R/W 00000000 Y-axis offset"
       }
     },
     {
@@ -83,11 +96,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Z-axis offset, twos complement, 15.6 mg/LSB (0x7F = 2 g), added to acceleration data.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x20 OFSZ reset 0x00"
+        "page": 23,
+        "quote": "0x20 32 OFSZ R/W 00000000 Z-axis offset"
       }
     },
     {
@@ -96,11 +109,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Tap duration: unsigned maximum time above THRESH_TAP to qualify as a tap, 625 us/LSB. 0 disables single/double tap.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x21 DUR reset 0x00"
+        "page": 23,
+        "quote": "0x21 33 DUR R/W 00000000 Tap duration"
       }
     },
     {
@@ -109,11 +122,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Tap latency: wait time from tap detection to start of window, 1.25 ms/LSB. 0 disables double tap.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x22 Latent reset 0x00"
+        "page": 23,
+        "quote": "0x22 34 Latent R/W 00000000 Tap latency"
       }
     },
     {
@@ -122,11 +135,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Tap window: time after latency during which a second tap can begin, 1.25 ms/LSB. 0 disables double tap.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x23 Window reset 0x00"
+        "page": 23,
+        "quote": "0x23 35 Window R/W 00000000 Tap window"
       }
     },
     {
@@ -135,11 +148,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Activity threshold, unsigned, 62.5 mg/LSB.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x24 THRESH_ACT reset 0x00"
+        "page": 23,
+        "quote": "0x24 36 THRESH_ACT R/W 00000000 Activity threshold"
       }
     },
     {
@@ -148,11 +161,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Inactivity threshold, unsigned, 62.5 mg/LSB.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x25 THRESH_INACT reset 0x00"
+        "page": 23,
+        "quote": "0x25 37 THRESH_INACT R/W 00000000 Inactivity threshold"
       }
     },
     {
@@ -161,11 +174,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Inactivity time, unsigned, 1 sec/LSB.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x26 TIME_INACT reset 0x00"
+        "page": 23,
+        "quote": "0x26 38 TIME_INACT R/W 00000000 Inactivity time"
       }
     },
     {
@@ -174,11 +187,126 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "Axis enable control for activity and inactivity detection.",
+      "fields": [
+        {
+          "name": "ACT ac/dc",
+          "msb": 7,
+          "lsb": 7,
+          "access": "rw",
+          "description": "Activity coupling: 0 = dc-coupled, 1 = ac-coupled.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "dc-coupled"
+            },
+            {
+              "value": "0b1",
+              "meaning": "ac-coupled"
+            }
+          ],
+          "source": {
+            "page": 24,
+            "quote": "A setting of 0 selects dc-coupled operation, and a setting of 1"
+          }
+        },
+        {
+          "name": "ACT_X enable",
+          "msb": 6,
+          "lsb": 6,
+          "access": "rw",
+          "description": "1 enables x-axis participation in activity detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 enables x-, y-, or z-axis participation in detecting"
+          }
+        },
+        {
+          "name": "ACT_Y enable",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "1 enables y-axis participation in activity detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 enables x-, y-, or z-axis participation in detecting"
+          }
+        },
+        {
+          "name": "ACT_Z enable",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "1 enables z-axis participation in activity detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 enables x-, y-, or z-axis participation in detecting"
+          }
+        },
+        {
+          "name": "INACT ac/dc",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "Inactivity coupling: 0 = dc-coupled, 1 = ac-coupled.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "dc-coupled"
+            },
+            {
+              "value": "0b1",
+              "meaning": "ac-coupled"
+            }
+          ],
+          "source": {
+            "page": 24,
+            "quote": "A setting of 0 selects dc-coupled operation, and a setting of 1"
+          }
+        },
+        {
+          "name": "INACT_X enable",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "1 enables x-axis participation in inactivity detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 enables x-, y-, or z-axis participation in detecting"
+          }
+        },
+        {
+          "name": "INACT_Y enable",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "1 enables y-axis participation in inactivity detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 enables x-, y-, or z-axis participation in detecting"
+          }
+        },
+        {
+          "name": "INACT_Z enable",
+          "msb": 0,
+          "lsb": 0,
+          "access": "rw",
+          "description": "1 enables z-axis participation in inactivity detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 enables x-, y-, or z-axis participation in detecting"
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x27 ACT_INACT_CTL reset 0x00"
+        "page": 23,
+        "quote": "0x27 39 ACT_INACT_CTL R/W 00000000 Axis enable control for activity and inactivity detection"
       }
     },
     {
@@ -187,11 +315,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Free-fall threshold, unsigned, 62.5 mg/LSB. 0x05 to 0x09 recommended.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x28 THRESH_FF reset 0x00"
+        "page": 23,
+        "quote": "0x28 40 THRESH_FF R/W 00000000 Free-fall threshold"
       }
     },
     {
@@ -200,11 +328,11 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Free-fall time, unsigned, 5 ms/LSB. 0x14 to 0x46 recommended.",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x29 TIME_FF reset 0x00"
+        "page": 23,
+        "quote": "0x29 41 TIME_FF R/W 00000000 Free-fall time"
       }
     },
     {
@@ -213,11 +341,60 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "Axis control for single tap/double tap. Bits D7:D4 are 0.",
+      "fields": [
+        {
+          "name": "Suppress",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "Suppresses double tap detection if acceleration greater than THRESH_TAP is present between taps.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "Setting the suppress bit suppresses double tap detection"
+          }
+        },
+        {
+          "name": "TAP_X enable",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "1 enables x-axis participation in tap detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 in the TAP_X enable, TAP_Y enable, or TAP_Z"
+          }
+        },
+        {
+          "name": "TAP_Y enable",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "1 enables y-axis participation in tap detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 in the TAP_X enable, TAP_Y enable, or TAP_Z"
+          }
+        },
+        {
+          "name": "TAP_Z enable",
+          "msb": 0,
+          "lsb": 0,
+          "access": "rw",
+          "description": "1 enables z-axis participation in tap detection.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 in the TAP_X enable, TAP_Y enable, or TAP_Z"
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x2A TAP_AXES reset 0x00"
+        "page": 23,
+        "quote": "0x2A 42 TAP_AXES R/W 00000000 Axis control for single tap/double tap"
       }
     },
     {
@@ -226,11 +403,96 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "Source of single tap/double tap and activity; bit D7 is 0.",
+      "fields": [
+        {
+          "name": "ACT_X source",
+          "msb": 6,
+          "lsb": 6,
+          "access": "ro",
+          "description": "1 = x-axis involved in activity event.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "These bits indicate the first axis involved in a tap or activity event."
+          }
+        },
+        {
+          "name": "ACT_Y source",
+          "msb": 5,
+          "lsb": 5,
+          "access": "ro",
+          "description": "1 = y-axis involved in activity event.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "These bits indicate the first axis involved in a tap or activity event."
+          }
+        },
+        {
+          "name": "ACT_Z source",
+          "msb": 4,
+          "lsb": 4,
+          "access": "ro",
+          "description": "1 = z-axis involved in activity event.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "These bits indicate the first axis involved in a tap or activity event."
+          }
+        },
+        {
+          "name": "Asleep",
+          "msb": 3,
+          "lsb": 3,
+          "access": "ro",
+          "description": "1 = part is asleep, 0 = not asleep. Toggles only if configured for auto sleep.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "A setting of 1 in the asleep bit indicates that the part is asleep,"
+          }
+        },
+        {
+          "name": "TAP_X source",
+          "msb": 2,
+          "lsb": 2,
+          "access": "ro",
+          "description": "1 = x-axis involved in tap event.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "These bits indicate the first axis involved in a tap or activity event."
+          }
+        },
+        {
+          "name": "TAP_Y source",
+          "msb": 1,
+          "lsb": 1,
+          "access": "ro",
+          "description": "1 = y-axis involved in tap event.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "These bits indicate the first axis involved in a tap or activity event."
+          }
+        },
+        {
+          "name": "TAP_Z source",
+          "msb": 0,
+          "lsb": 0,
+          "access": "ro",
+          "description": "1 = z-axis involved in tap event.",
+          "values": [],
+          "source": {
+            "page": 25,
+            "quote": "These bits indicate the first axis involved in a tap or activity event."
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x2B ACT_TAP_STATUS reset 0x00"
+        "page": 23,
+        "quote": "0x2B 43 ACT_TAP_STATUS R 00000000 Source of single tap/double tap"
       }
     },
     {
@@ -239,18 +501,27 @@
       "width": 8,
       "access": "rw",
       "reset": "0x0A",
-      "description": "",
+      "description": "Data rate and power mode control. Bits D7:D5 are 0.",
       "fields": [
         {
           "name": "LOW_POWER",
           "msb": 4,
           "lsb": 4,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "0 = normal operation, 1 = reduced power operation (somewhat higher noise).",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "Normal operation"
+            },
+            {
+              "value": "0b1",
+              "meaning": "Reduced power operation"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: LOW_POWER bits 4:4"
+            "page": 25,
+            "quote": "A setting of 0 in the LOW_POWER bit selects normal operation,"
           }
         },
         {
@@ -258,17 +529,82 @@
           "msb": 3,
           "lsb": 0,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "Selects device bandwidth and output data rate (Table 7/Table 8). Default 0x0A = 100 Hz.",
+          "values": [
+            {
+              "value": "0xF",
+              "meaning": "3200 Hz ODR, 1600 Hz BW"
+            },
+            {
+              "value": "0xE",
+              "meaning": "1600 Hz ODR, 800 Hz BW"
+            },
+            {
+              "value": "0xD",
+              "meaning": "800 Hz ODR, 400 Hz BW"
+            },
+            {
+              "value": "0xC",
+              "meaning": "400 Hz ODR, 200 Hz BW"
+            },
+            {
+              "value": "0xB",
+              "meaning": "200 Hz ODR, 100 Hz BW"
+            },
+            {
+              "value": "0xA",
+              "meaning": "100 Hz ODR, 50 Hz BW"
+            },
+            {
+              "value": "0x9",
+              "meaning": "50 Hz ODR, 25 Hz BW"
+            },
+            {
+              "value": "0x8",
+              "meaning": "25 Hz ODR, 12.5 Hz BW"
+            },
+            {
+              "value": "0x7",
+              "meaning": "12.5 Hz ODR, 6.25 Hz BW"
+            },
+            {
+              "value": "0x6",
+              "meaning": "6.25 Hz ODR, 3.13 Hz BW"
+            },
+            {
+              "value": "0x5",
+              "meaning": "3.13 Hz ODR, 1.56 Hz BW"
+            },
+            {
+              "value": "0x4",
+              "meaning": "1.56 Hz ODR, 0.78 Hz BW"
+            },
+            {
+              "value": "0x3",
+              "meaning": "0.78 Hz ODR, 0.39 Hz BW"
+            },
+            {
+              "value": "0x2",
+              "meaning": "0.39 Hz ODR, 0.20 Hz BW"
+            },
+            {
+              "value": "0x1",
+              "meaning": "0.20 Hz ODR, 0.10 Hz BW"
+            },
+            {
+              "value": "0x0",
+              "meaning": "0.10 Hz ODR, 0.05 Hz BW"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: Rate bits 3:0"
+            "page": 25,
+            "quote": "These bits select the device bandwidth and output data rate"
           }
         }
       ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x2C BW_RATE reset 0x0A"
+        "page": 23,
+        "quote": "0x2C 44 BW_RATE R/W 00001010 Data rate and power mode control"
       }
     },
     {
@@ -277,18 +613,18 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Power-saving features control. Bits D7:D6 are 0.",
       "fields": [
         {
           "name": "Link",
           "msb": 5,
           "lsb": 5,
           "access": "rw",
-          "description": "",
+          "description": "1 serially links activity and inactivity functions; 0 makes them concurrent.",
           "values": [],
           "source": {
-            "page": null,
-            "quote": "reference: Link bits 5:5"
+            "page": 26,
+            "quote": "A setting of 1 in the link bit with both the activity and inactivity"
           }
         },
         {
@@ -296,11 +632,11 @@
           "msb": 4,
           "lsb": 4,
           "access": "rw",
-          "description": "",
+          "description": "If link is set, 1 enables auto-sleep functionality; 0 disables automatic switching to sleep mode.",
           "values": [],
           "source": {
-            "page": null,
-            "quote": "reference: AUTO_SLEEP bits 4:4"
+            "page": 26,
+            "quote": "a setting of 1 in the AUTO_SLEEP bit enables"
           }
         },
         {
@@ -308,11 +644,20 @@
           "msb": 3,
           "lsb": 3,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "0 = standby mode, 1 = measurement mode. Powers up in standby.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "Standby mode"
+            },
+            {
+              "value": "0b1",
+              "meaning": "Measurement mode"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: Measure bits 3:3"
+            "page": 26,
+            "quote": "A setting of 0 in the measure bit places the part into standby"
           }
         },
         {
@@ -320,11 +665,20 @@
           "msb": 2,
           "lsb": 2,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "0 = normal mode, 1 = sleep mode.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "Normal mode"
+            },
+            {
+              "value": "0b1",
+              "meaning": "Sleep mode"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: Sleep bits 2:2"
+            "page": 26,
+            "quote": "A setting of 0 in the sleep bit puts the part into the normal mode"
           }
         },
         {
@@ -332,17 +686,34 @@
           "msb": 1,
           "lsb": 0,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "Frequency of readings in sleep mode (Table 27).",
+          "values": [
+            {
+              "value": "0b00",
+              "meaning": "8 Hz"
+            },
+            {
+              "value": "0b01",
+              "meaning": "4 Hz"
+            },
+            {
+              "value": "0b10",
+              "meaning": "2 Hz"
+            },
+            {
+              "value": "0b11",
+              "meaning": "1 Hz"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: Wakeup bits 1:0"
+            "page": 26,
+            "quote": "These bits control the frequency of readings in sleep mode"
           }
         }
       ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x2D POWER_CTL reset 0x00"
+        "page": 23,
+        "quote": "0x2D 45 POWER_CTL R/W 00000000 Power-saving features control"
       }
     },
     {
@@ -351,11 +722,108 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "Interrupt enable control; 1 enables the function to generate interrupts.",
+      "fields": [
+        {
+          "name": "DATA_READY",
+          "msb": 7,
+          "lsb": 7,
+          "access": "rw",
+          "description": "Enable DATA_READY interrupt output.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "SINGLE_TAP",
+          "msb": 6,
+          "lsb": 6,
+          "access": "rw",
+          "description": "Enable SINGLE_TAP interrupt.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "DOUBLE_TAP",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "Enable DOUBLE_TAP interrupt.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "Activity",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "Enable activity interrupt.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "Inactivity",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "Enable inactivity interrupt.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "FREE_FALL",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "Enable free-fall interrupt.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "Watermark",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "Enable watermark interrupt output.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        },
+        {
+          "name": "Overrun",
+          "msb": 0,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Enable overrun interrupt output.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "Setting bits in this register to a value of 1 enables their respective"
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x2E INT_ENABLE reset 0x00"
+        "page": 23,
+        "quote": "0x2E 46 INT_ENABLE R/W 00000000 Interrupt enable control"
       }
     },
     {
@@ -364,11 +832,108 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "Interrupt mapping control; 0 routes to INT1, 1 routes to INT2.",
+      "fields": [
+        {
+          "name": "DATA_READY",
+          "msb": 7,
+          "lsb": 7,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "SINGLE_TAP",
+          "msb": 6,
+          "lsb": 6,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "DOUBLE_TAP",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "Activity",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "Inactivity",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "FREE_FALL",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "Watermark",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        },
+        {
+          "name": "Overrun",
+          "msb": 0,
+          "lsb": 0,
+          "access": "rw",
+          "description": "0 = INT1, 1 = INT2.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Any bits set to 0 in this register send their respective interrupts to"
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x2F INT_MAP reset 0x00"
+        "page": 23,
+        "quote": "0x2F 47 INT_MAP R/W 00000000 Interrupt mapping control"
       }
     },
     {
@@ -377,11 +942,108 @@
       "width": 8,
       "access": "ro",
       "reset": "0x02",
-      "description": "",
-      "fields": [],
+      "description": "Source of interrupts; 1 indicates the function triggered an event.",
+      "fields": [
+        {
+          "name": "DATA_READY",
+          "msb": 7,
+          "lsb": 7,
+          "access": "ro",
+          "description": "New data available; cleared by reading data registers.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "SINGLE_TAP",
+          "msb": 6,
+          "lsb": 6,
+          "access": "ro",
+          "description": "Single tap event occurred; cleared by reading INT_SOURCE.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "DOUBLE_TAP",
+          "msb": 5,
+          "lsb": 5,
+          "access": "ro",
+          "description": "Double tap event occurred; cleared by reading INT_SOURCE.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "Activity",
+          "msb": 4,
+          "lsb": 4,
+          "access": "ro",
+          "description": "Activity event occurred; cleared by reading INT_SOURCE.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "Inactivity",
+          "msb": 3,
+          "lsb": 3,
+          "access": "ro",
+          "description": "Inactivity event occurred; cleared by reading INT_SOURCE.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "FREE_FALL",
+          "msb": 2,
+          "lsb": 2,
+          "access": "ro",
+          "description": "Free-fall event occurred; cleared by reading INT_SOURCE.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "Watermark",
+          "msb": 1,
+          "lsb": 1,
+          "access": "ro",
+          "description": "FIFO sample count reached samples bits value; cleared by reading data.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        },
+        {
+          "name": "Overrun",
+          "msb": 0,
+          "lsb": 0,
+          "access": "ro",
+          "description": "New data replaced unread data; cleared by reading data.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "Bits set to 1 in this register indicate that their respective functions"
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x30 INT_SOURCE reset 0x02"
+        "page": 23,
+        "quote": "0x30 48 INT_SOURCE R 00000010 Source of interrupts"
       }
     },
     {
@@ -390,18 +1052,18 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
+      "description": "Data format control for registers 0x32 to 0x37. Bit D4 is 0.",
       "fields": [
         {
           "name": "SELF_TEST",
           "msb": 7,
           "lsb": 7,
           "access": "rw",
-          "description": "",
+          "description": "1 applies self-test force; 0 disables it.",
           "values": [],
           "source": {
-            "page": null,
-            "quote": "reference: SELF_TEST bits 7:7"
+            "page": 27,
+            "quote": "A setting of 1 in the SELF_TEST bit applies a self-test force to the"
           }
         },
         {
@@ -409,11 +1071,20 @@
           "msb": 6,
           "lsb": 6,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "1 = 3-wire SPI mode, 0 = 4-wire SPI mode.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "4-wire SPI"
+            },
+            {
+              "value": "0b1",
+              "meaning": "3-wire SPI"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: SPI bits 6:6"
+            "page": 27,
+            "quote": "A value of 1 in the SPI bit sets the device to 3-wire SPI mode"
           }
         },
         {
@@ -421,11 +1092,20 @@
           "msb": 5,
           "lsb": 5,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "0 = interrupts active high, 1 = active low.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "Active high"
+            },
+            {
+              "value": "0b1",
+              "meaning": "Active low"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: INT_INVERT bits 5:5"
+            "page": 27,
+            "quote": "A value of 0 in the INT_INVERT bit sets the interrupts to active"
           }
         },
         {
@@ -433,11 +1113,20 @@
           "msb": 3,
           "lsb": 3,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "1 = full resolution (4 mg/LSB), 0 = 10-bit mode.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "10-bit mode"
+            },
+            {
+              "value": "0b1",
+              "meaning": "Full resolution mode"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: FULL_RES bits 3:3"
+            "page": 27,
+            "quote": "When this bit is set to a value of 1, the device is in full resolution"
           }
         },
         {
@@ -445,11 +1134,20 @@
           "msb": 2,
           "lsb": 2,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "1 = left-justified (MSB), 0 = right-justified with sign extension.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "Right-justified with sign extension"
+            },
+            {
+              "value": "0b1",
+              "meaning": "Left-justified (MSB)"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: Justify bits 2:2"
+            "page": 27,
+            "quote": "A setting of 1 in the justify bit selects left-justified (MSB) mode"
           }
         },
         {
@@ -457,17 +1155,34 @@
           "msb": 1,
           "lsb": 0,
           "access": "rw",
-          "description": "",
-          "values": [],
+          "description": "g range setting (Table 35).",
+          "values": [
+            {
+              "value": "0b00",
+              "meaning": "±2 g"
+            },
+            {
+              "value": "0b01",
+              "meaning": "±4 g"
+            },
+            {
+              "value": "0b10",
+              "meaning": "±8 g"
+            },
+            {
+              "value": "0b11",
+              "meaning": "±16 g"
+            }
+          ],
           "source": {
-            "page": null,
-            "quote": "reference: Range bits 1:0"
+            "page": 27,
+            "quote": "These bits set the g range as described in Table 35."
           }
         }
       ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x31 DATA_FORMAT reset 0x00"
+        "page": 23,
+        "quote": "0x31 49 DATA_FORMAT R/W 00000000 Data format control"
       }
     },
     {
@@ -476,11 +1191,11 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
+      "description": "X-axis data, least significant byte (twos complement).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x32 DATAX0 reset 0x00"
+        "page": 23,
+        "quote": "0x32 50 DATAX0 R 00000000 X-Axis Data 0"
       }
     },
     {
@@ -489,11 +1204,11 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
+      "description": "X-axis data, most significant byte (twos complement).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x33 DATAX1 reset 0x00"
+        "page": 23,
+        "quote": "0x33 51 DATAX1 R 00000000 X-Axis Data 1"
       }
     },
     {
@@ -502,11 +1217,11 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
+      "description": "Y-axis data, least significant byte (twos complement).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x34 DATAY0 reset 0x00"
+        "page": 23,
+        "quote": "0x34 52 DATAY0 R 00000000 Y-Axis Data 0"
       }
     },
     {
@@ -515,11 +1230,11 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
+      "description": "Y-axis data, most significant byte (twos complement).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x35 DATAY1 reset 0x00"
+        "page": 23,
+        "quote": "0x35 53 DATAY1 R 00000000 Y-Axis Data 1"
       }
     },
     {
@@ -528,11 +1243,11 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
+      "description": "Z-axis data, least significant byte (twos complement).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x36 DATAZ0 reset 0x00"
+        "page": 23,
+        "quote": "0x36 54 DATAZ0 R 00000000 Z-Axis Data 0"
       }
     },
     {
@@ -541,11 +1256,11 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
+      "description": "Z-axis data, most significant byte (twos complement).",
       "fields": [],
       "source": {
-        "page": null,
-        "quote": "reference: 0x37 DATAZ1 reset 0x00"
+        "page": 23,
+        "quote": "0x37 55 DATAZ1 R 00000000 Z-Axis Data 1"
       }
     },
     {
@@ -554,11 +1269,74 @@
       "width": 8,
       "access": "rw",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "FIFO control.",
+      "fields": [
+        {
+          "name": "FIFO_MODE",
+          "msb": 7,
+          "lsb": 6,
+          "access": "rw",
+          "description": "FIFO mode (Table 37).",
+          "values": [
+            {
+              "value": "0b00",
+              "meaning": "Bypass"
+            },
+            {
+              "value": "0b01",
+              "meaning": "FIFO"
+            },
+            {
+              "value": "0b10",
+              "meaning": "Stream"
+            },
+            {
+              "value": "0b11",
+              "meaning": "Trigger"
+            }
+          ],
+          "source": {
+            "page": 28,
+            "quote": "These bits set the FIFO mode, as described in Table 37."
+          }
+        },
+        {
+          "name": "Trigger",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "0 links trigger event to INT1, 1 links to INT2.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "INT1"
+            },
+            {
+              "value": "0b1",
+              "meaning": "INT2"
+            }
+          ],
+          "source": {
+            "page": 28,
+            "quote": "A value of 0 in the trigger bit links the trigger event of trigger mode"
+          }
+        },
+        {
+          "name": "Samples",
+          "msb": 4,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Watermark level (FIFO/stream) or samples retained before trigger (trigger mode). 0 immediately sets watermark status bit.",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "The function of these bits depends on the FIFO mode selected"
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x38 FIFO_CTL reset 0x00"
+        "page": 23,
+        "quote": "0x38 56 FIFO_CTL R/W 00000000 FIFO control"
       }
     },
     {
@@ -567,15 +1345,47 @@
       "width": 8,
       "access": "ro",
       "reset": "0x00",
-      "description": "",
-      "fields": [],
+      "description": "FIFO status. Bit D6 is 0.",
+      "fields": [
+        {
+          "name": "FIFO_TRIG",
+          "msb": 7,
+          "lsb": 7,
+          "access": "ro",
+          "description": "1 = trigger event occurred, 0 = not occurred.",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "A 1 in the FIFO_TRIG bit corresponds to a trigger event occurring,"
+          }
+        },
+        {
+          "name": "Entries",
+          "msb": 5,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Number of data values stored in FIFO (max 33 available incl. output filter entry).",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "These bits report how many data values are stored in FIFO."
+          }
+        }
+      ],
       "source": {
-        "page": null,
-        "quote": "reference: 0x39 FIFO_STATUS reset 0x00"
+        "page": 23,
+        "quote": "0x39 57 FIFO_STATUS R 00000000 FIFO status"
       }
     }
   ],
   "notes": [
-    "STAND-IN: built from the hand-written reference, not extracted from the datasheet."
+    "Registers 0x01 to 0x1C are described as a single reserved range ('Reserved; do not access'); one entry at 0x01 represents the whole range. Access set to ro only as a placeholder; reset value not given.",
+    "Fixed-zero bits (TAP_AXES D7:D4, ACT_TAP_STATUS D7, BW_RATE D7:D5, POWER_CTL D7:D6, DATA_FORMAT D4, FIFO_STATUS D6) are not listed as fields; write them as 0.",
+    "I2C: 7-bit address 0x1D with ALT ADDRESS pin high, 0x53 with SDO/ALT ADDRESS grounded. CS must be tied high to VDD I/O for I2C. Standard (100 kHz) and fast (400 kHz) modes supported.",
+    "SPI: CPOL=1, CPHA=1 (mode 3), max 5 MHz. Command byte layout taken from Figures 37-39: R/W bit first (bit 7, read=1 per R/W-bar notation and 'R'/'W-bar' labels), MB (multi-byte) bit next (bit 6), then address A5..A0 (6 bits). 3-wire vs 4-wire selected by DATA_FORMAT SPI bit.",
+    "INT_SOURCE reset value 0x02 (Watermark set) is consistent with the statement that a samples value of 0 immediately sets the watermark bit.",
+    "Page 31 refers to 'OFSX, OFSY, and OFXZ registers'; 'OFXZ' is a typo for OFSZ (0x20).",
+    "Data registers: DATAx0 is LSB, DATAx1 is MSB; format controlled by DATA_FORMAT. At 3200/1600 Hz ODR in full-resolution or ±2 g 10-bit mode the LSB is always 0.",
+    "Low power mode (LOW_POWER=1) is only recommended for rate codes 0x7 to 0xC (12.5 Hz to 400 Hz) per Table 8."
   ]
 }
