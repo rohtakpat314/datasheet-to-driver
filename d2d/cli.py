@@ -3,7 +3,7 @@
     d2d doctor                     check your setup and say how to fix anything missing
     d2d build datasheets/x.pdf     extract, draft a spec, generate, simulate, build a bitstream
     d2d build lis3dh               same, reusing ir/lis3dh.json (no API call)
-    d2d report                     HTML pages: register maps with datasheet quotes and page links
+    d2d report [chip]              HTML pages: register maps with datasheet quotes and page links
     d2d bench                      accuracy table for every chip with a reference (BENCHMARK.md)
     d2d list                       chips that have an extracted register map
 """
@@ -169,6 +169,16 @@ def cmd_build(args) -> int:
             bad("extraction failed (see above)")
             return 1
 
+    try:
+        info = json.loads(ir.read_text(encoding="utf-8"))
+        ok(f"{len(info['registers'])} registers, bus {'/'.join(info['bus']['protocols']).upper()}"
+           + (f", I2C address {', '.join(info['bus']['i2c_addresses'])}" if info['bus'].get('i2c_addresses') else ""))
+    except (OSError, ValueError, KeyError):
+        pass
+
+    def still_have_map() -> None:
+        print(f"          The register map was still extracted. See it with:  d2d report {c}")
+
     step(2, total, "Driver spec")
     drafted = False
     if spec.exists():
@@ -178,7 +188,13 @@ def cmd_build(args) -> int:
         sys.path.insert(0, str(ROOT))
         from gen.draft import draft_spec
         from gen.regmap import RegMap
-        draft = draft_spec(RegMap.load(ir), f"../ir/{c}.json", bus=args.bus)
+        from gen.regmap import RegMapError
+        try:
+            draft = draft_spec(RegMap.load(ir), f"../ir/{c}.json", bus=args.bus)
+        except RegMapError as e:
+            bad(f"can't draft a driver: {e}")
+            still_have_map()
+            return 1
         spec.write_bytes((json.dumps(draft, indent=2) + "\n").encode("utf-8"))
         ok(f"drafted {spec.relative_to(ROOT)}: reads "
            f"{', '.join(s.get('read', '') for s in draft['init'] + draft['loop']) or 'nothing'}")
@@ -190,7 +206,8 @@ def cmd_build(args) -> int:
         bad(out.strip().splitlines()[-1].split(": ", 1)[-1] if out.strip() else "generation failed")
         if drafted:
             spec.unlink()
-            print(f"          removed the drafted spec; the register map and generated/{c}/{c}_regs.h are kept")
+            print(f"          removed the drafted spec; generated/{c}/{c}_regs.h is kept")
+        still_have_map()
         return 1
     for line in out.strip().splitlines():
         ok(line.replace("wrote ", ""))
@@ -205,6 +222,7 @@ def cmd_build(args) -> int:
         why = [l.strip() for l in out.splitlines() if "AssertionError" in l or "timed out" in l]
         print("\n".join(why[:3]) if why else out[-3000:])
         bad("simulation failed", f"full log: pytest sim/test_runner.py -k {c}; waveform: build/sim_gen_{c}/")
+        still_have_map()
         return 1
     ok("bus traffic matches the spec, no illegal register writes, datasheet bus limits respected")
 
@@ -219,7 +237,7 @@ def cmd_build(args) -> int:
             return 1
 
     print(f"\n{GREEN}{BOLD}Done in {time.time() - t0:.0f} s.{END} Outputs in generated/{c}/. "
-          f"See the register map with datasheet quotes:  d2d report")
+          f"See the register map with datasheet quotes:  d2d report {c}")
     return 0
 
 
@@ -228,10 +246,19 @@ def cmd_build(args) -> int:
 def cmd_report(args) -> int:
     from .report import write_report
     index = write_report(ROOT, ROOT / "build" / "report")
+    target = index
+    if args.chip:
+        target = index.parent / f"{args.chip.lower()}.html"
+        if not target.exists():
+            chips = sorted(q.stem.upper() for q in index.parent.glob("*.html") if q.name != "index.html")
+            print(f"No register map for {args.chip.upper()} yet. Extracted chips: {', '.join(chips)}.\n"
+                  f"To add it: save its datasheet as datasheets/{args.chip.lower()}.pdf, then run "
+                  f"d2d build datasheets/{args.chip.lower()}.pdf")
+            return 1
     print(f"Wrote {index}")
     if not args.no_open:
         import webbrowser
-        webbrowser.open(index.as_uri())
+        webbrowser.open(target.as_uri())
     return 0
 
 
@@ -261,6 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--re-extract", action="store_true", help="call Claude again even if ir/<chip>.json exists")
     b.add_argument("--no-bitstream", action="store_true", help="stop after simulation")
     r = sub.add_parser("report", help="HTML register maps with datasheet quotes")
+    r.add_argument("chip", nargs="?", help="open this chip's page instead of the list, e.g. lis3dh")
     r.add_argument("--no-open", action="store_true", help="don't open a browser")
     sub.add_parser("bench", help="accuracy table for every chip with a reference")
     sub.add_parser("list", help="chips with an extracted register map")
