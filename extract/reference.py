@@ -51,9 +51,9 @@ def main() -> None:
     ap.add_argument("reference", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    ir = reference_to_ir(json.loads(args.reference.read_text()))
+    ir = reference_to_ir(json.loads(args.reference.read_text(encoding="utf-8")))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(ir.model_dump_json(indent=2))
+    args.out.write_text(ir.model_dump_json(indent=2), encoding="utf-8")
     print(f"wrote {args.out} (stand-in from {args.reference.name})")
 
 

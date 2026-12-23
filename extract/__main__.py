@@ -100,8 +100,8 @@ def main() -> int:
 
     args.out.mkdir(parents=True, exist_ok=True)
     stem = args.chip.lower()
-    (args.out / f"{stem}.json").write_text(ir.model_dump_json(indent=2))
-    (args.out / f"{stem}.report.json").write_text(json.dumps(report, indent=2))
+    (args.out / f"{stem}.json").write_text(ir.model_dump_json(indent=2), encoding="utf-8")
+    (args.out / f"{stem}.report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"Wrote {args.out / f'{stem}.json'} and the report beside it.")
     return 0
 
