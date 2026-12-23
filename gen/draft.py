@@ -34,14 +34,14 @@ def _id_register(rm: RegMap):
 def _data_block(rm: RegMap) -> tuple[str, str] | None:
     """The longest run of consecutive read-only measurement registers."""
     def candidates(accesses):
-        return [r for r in rm.registers() if r.access in accesses and r.width == 8
+        return [r for r in rm.registers() if r.access in accesses and r.width in (8, 16)
                 and any(w in _norm(r.name) for w in DATA_WORDS) and ".." not in r.name]
     # Read-only measurement registers first; else readable port registers (e.g. GPIO).
     regs = candidates({Access.ro}) or candidates({Access.rw})
     best: list = []
     run: list = []
     for r in regs:
-        if run and parse_hex(r.address) == parse_hex(run[-1].address) + 1:
+        if run and parse_hex(r.address) == parse_hex(run[-1].address) + 1 and r.width == run[-1].width:
             run.append(r)
         else:
             run = [r]
