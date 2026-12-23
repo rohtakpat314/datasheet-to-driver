@@ -15,13 +15,14 @@ import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, Timer
 
-from ir_chip_model import IRChipModel
+from ir_chip_model import IRChipModel, IRSPIChipModel
 from uart_rx import UartRx
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from gen.driver import DriverSpec, compile_program  # noqa: E402
 from gen.regmap import RegMap  # noqa: E402
+from gen.spi_bus import spi_bus  # noqa: E402
 
 CLK_PERIOD_NS = 84
 BAUD = 1e9 / (12 * CLK_PERIOD_NS)
@@ -36,12 +37,15 @@ def load():
 
 def sample_data(chip: str) -> dict[int, int]:
     """Realistic register contents where a decoder exists to check them."""
-    if chip.upper() != "BME280":
-        return {}
-    import bme280_model as bme
-    data = dict(bme.CAL_REGS)
-    data.update({0xF7 + i: v for i, v in enumerate(bme.RAW_DATA)})
-    return data
+    if chip.upper() == "BME280":
+        import bme280_model as bme
+        data = dict(bme.CAL_REGS)
+        data.update({0xF7 + i: v for i, v in enumerate(bme.RAW_DATA)})
+        return data
+    if chip.upper() == "ADXL345":
+        import adxl345_model as adxl
+        return {adxl.DATAX0 + i: v for i, v in enumerate(adxl.RAW_DATA)}
+    return {}
 
 
 def expected_lines(prog, model: IRChipModel, loops: int) -> list[str]:
@@ -60,10 +64,14 @@ def expected_lines(prog, model: IRChipModel, loops: int) -> list[str]:
 @cocotb.test()
 async def test_generated_driver(dut):
     spec, ir_path, prog = load()
-    address = int(spec.i2c_address, 16)
     Clock(dut.clk, CLK_PERIOD_NS, unit="ns").start()
-    model = IRChipModel(dut.scl, dut.sda, dut.s_scl_oe, dut.s_sda_oe, address=address,
-                        ir_path=ir_path, data=sample_data(spec.chip))
+    if spec.bus == "i2c":
+        model = IRChipModel(dut.scl, dut.sda, dut.s_scl_oe, dut.s_sda_oe, address=int(spec.i2c_address, 16),
+                            ir_path=ir_path, data=sample_data(spec.chip))
+    else:
+        sb = spi_bus(RegMap.load(ir_path), mode=spec.spi_mode, spi_hz=spec.spi_hz)
+        model = IRSPIChipModel(dut.sclk, dut.mosi, dut.miso, dut.cs_n, ir_path=ir_path,
+                               cpol=sb.cpol, cpha=sb.cpha, data=sample_data(spec.chip))
     rx = UartRx(dut.uart_tx, BAUD)
     dut.rst.value = 1
     await ClockCycles(dut.clk, 10)
@@ -82,6 +90,8 @@ async def test_generated_driver(dut):
     assert rx.framing_errors == 0
     assert rx.lines[:len(want)] == want
     assert model.violations == [], model.violations
+    if spec.bus == "spi":
+        assert model.errors == [], model.errors[:5]  # mode, SCLK rate, frame length
     assert int(dut.err_seen.value) == 0
 
     # Every configured write landed in the model with the intended value.
