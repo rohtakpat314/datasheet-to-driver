@@ -1,0 +1,692 @@
+{
+  "chip": "BME280",
+  "vendor": "Bosch Sensortec",
+  "bus": {
+    "protocols": [
+      "i2c",
+      "spi"
+    ],
+    "i2c_addresses": [
+      "0x76",
+      "0x77"
+    ],
+    "i2c_max_hz": null,
+    "spi_modes": [
+      0,
+      3
+    ],
+    "spi_max_hz": null,
+    "spi_read_bit": 7,
+    "spi_read_is_one": true,
+    "spi_multibyte_bit": null,
+    "spi_address_bits": 7,
+    "source": {
+      "page": 32,
+      "quote": "Connecting SDO to GND results in slave address 1110110 (0x76)"
+    }
+  },
+  "registers": [
+    {
+      "name": "calib00..calib25",
+      "address": "0x88",
+      "width": 8,
+      "access": "ro",
+      "reset": null,
+      "description": "Calibration (trimming) data block 0x88…0xA1, factory-programmed NVM. Holds dig_T1..dig_T3, dig_P1..dig_P9 (16-bit little-endian words 0x88-0x9F) and dig_H1 (0xA1). Represented as a single entry for the whole range.",
+      "fields": [],
+      "source": {
+        "page": 27,
+        "quote": "calib00..calib25 0x88…0xA1 individual"
+      }
+    },
+    {
+      "name": "id",
+      "address": "0xD0",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x60",
+      "description": "Chip identification number, readable after power-on-reset completes.",
+      "fields": [
+        {
+          "name": "chip_id",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Chip identification number, 0x60.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "contains the chip identification number chip_id[7:0], which is 0x60"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "id 0xD0 0x60"
+      }
+    },
+    {
+      "name": "reset",
+      "address": "0xE0",
+      "width": 8,
+      "access": "wo",
+      "reset": "0x00",
+      "description": "Soft reset register. Writing 0xB6 performs a complete power-on-reset; other values have no effect. Reads always return 0x00.",
+      "fields": [
+        {
+          "name": "reset",
+          "msb": 7,
+          "lsb": 0,
+          "access": "wo",
+          "description": "Soft reset word.",
+          "values": [
+            {
+              "value": "0xB6",
+              "meaning": "Soft reset using the complete power-on-reset procedure"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "contains the soft reset word reset[7:0]"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "reset 0xE0 0x00"
+      }
+    },
+    {
+      "name": "calib26..calib41",
+      "address": "0xE1",
+      "width": 8,
+      "access": "ro",
+      "reset": null,
+      "description": "Calibration (trimming) data block 0xE1…0xF0 per memory map, factory-programmed NVM. Holds dig_H2 (0xE1/0xE2), dig_H3 (0xE3), dig_H4 (0xE4/0xE5[3:0]), dig_H5 (0xE5[7:4]/0xE6), dig_H6 (0xE7). Represented as a single entry for the whole range.",
+      "fields": [],
+      "source": {
+        "page": 27,
+        "quote": "calib26..calib41 0xE1…0xF0 individual"
+      }
+    },
+    {
+      "name": "ctrl_hum",
+      "address": "0xF2",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Humidity data acquisition options. Changes only become effective after a write operation to ctrl_meas.",
+      "fields": [
+        {
+          "name": "osrs_h",
+          "msb": 2,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls oversampling of humidity data.",
+          "values": [
+            {
+              "value": "0b000",
+              "meaning": "Skipped (output set to 0x8000)"
+            },
+            {
+              "value": "0b001",
+              "meaning": "oversampling x1"
+            },
+            {
+              "value": "0b010",
+              "meaning": "oversampling x2"
+            },
+            {
+              "value": "0b011",
+              "meaning": "oversampling x4"
+            },
+            {
+              "value": "0b100",
+              "meaning": "oversampling x8"
+            },
+            {
+              "value": "0b101",
+              "meaning": "oversampling x16"
+            },
+            {
+              "value": "0b110",
+              "meaning": "oversampling x16 (others)"
+            },
+            {
+              "value": "0b111",
+              "meaning": "oversampling x16 (others)"
+            }
+          ],
+          "source": {
+            "page": 28,
+            "quote": "Bit 2, 1, 0 osrs_h[2:0] Controls oversampling of humidity data."
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "ctrl_hum 0xF2 0x00"
+      }
+    },
+    {
+      "name": "status",
+      "address": "0xF3",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "Device status bits.",
+      "fields": [
+        {
+          "name": "measuring",
+          "msb": 3,
+          "lsb": 3,
+          "access": "ro",
+          "description": "Set to 1 whenever a conversion is running, back to 0 when results have been transferred to the data registers.",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "Bit 3 measuring[0] Automatically set to"
+          }
+        },
+        {
+          "name": "im_update",
+          "msb": 0,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Set to 1 while NVM data are being copied to image registers, back to 0 when copying is done. Copy occurs at power-on-reset and before every conversion.",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "Bit 0 im_update[0] Automatically set to"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "status 0xF3 measuring[0] im_update[0] 0x00"
+      }
+    },
+    {
+      "name": "ctrl_meas",
+      "address": "0xF4",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Pressure and temperature acquisition options and sensor mode. Must be written after changing ctrl_hum for those changes to take effect.",
+      "fields": [
+        {
+          "name": "osrs_t",
+          "msb": 7,
+          "lsb": 5,
+          "access": "rw",
+          "description": "Controls oversampling of temperature data.",
+          "values": [
+            {
+              "value": "0b000",
+              "meaning": "Skipped (output set to 0x80000)"
+            },
+            {
+              "value": "0b001",
+              "meaning": "oversampling x1"
+            },
+            {
+              "value": "0b010",
+              "meaning": "oversampling x2"
+            },
+            {
+              "value": "0b011",
+              "meaning": "oversampling x4"
+            },
+            {
+              "value": "0b100",
+              "meaning": "oversampling x8"
+            },
+            {
+              "value": "0b101",
+              "meaning": "oversampling x16"
+            },
+            {
+              "value": "0b110",
+              "meaning": "oversampling x16 (others)"
+            },
+            {
+              "value": "0b111",
+              "meaning": "oversampling x16 (others)"
+            }
+          ],
+          "source": {
+            "page": 29,
+            "quote": "Bit 7, 6, 5 osrs_t[2:0] Controls oversampling of temperature data."
+          }
+        },
+        {
+          "name": "osrs_p",
+          "msb": 4,
+          "lsb": 2,
+          "access": "rw",
+          "description": "Controls oversampling of pressure data.",
+          "values": [
+            {
+              "value": "0b000",
+              "meaning": "Skipped (output set to 0x80000)"
+            },
+            {
+              "value": "0b001",
+              "meaning": "oversampling x1"
+            },
+            {
+              "value": "0b010",
+              "meaning": "oversampling x2"
+            },
+            {
+              "value": "0b011",
+              "meaning": "oversampling x4"
+            },
+            {
+              "value": "0b100",
+              "meaning": "oversampling x8"
+            },
+            {
+              "value": "0b101",
+              "meaning": "oversampling x16"
+            },
+            {
+              "value": "0b110",
+              "meaning": "oversampling x16 (others)"
+            },
+            {
+              "value": "0b111",
+              "meaning": "oversampling x16 (others)"
+            }
+          ],
+          "source": {
+            "page": 29,
+            "quote": "Bit 4, 3, 2 osrs_p[2:0] Controls oversampling of pressure data."
+          }
+        },
+        {
+          "name": "mode",
+          "msb": 1,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the sensor mode of the device.",
+          "values": [
+            {
+              "value": "0b00",
+              "meaning": "Sleep mode"
+            },
+            {
+              "value": "0b01",
+              "meaning": "Forced mode"
+            },
+            {
+              "value": "0b10",
+              "meaning": "Forced mode"
+            },
+            {
+              "value": "0b11",
+              "meaning": "Normal mode"
+            }
+          ],
+          "source": {
+            "page": 29,
+            "quote": "Bit 1, 0 mode[1:0] Controls the sensor mode of the device."
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "ctrl_meas 0xF4 0x00"
+      }
+    },
+    {
+      "name": "config",
+      "address": "0xF5",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Rate, filter and interface options. Writes in normal mode may be ignored; writes in sleep mode are not ignored.",
+      "fields": [
+        {
+          "name": "t_sb",
+          "msb": 7,
+          "lsb": 5,
+          "access": "rw",
+          "description": "Controls inactive duration tstandby in normal mode.",
+          "values": [
+            {
+              "value": "0b000",
+              "meaning": "0.5 ms"
+            },
+            {
+              "value": "0b001",
+              "meaning": "62.5 ms"
+            },
+            {
+              "value": "0b010",
+              "meaning": "125 ms"
+            },
+            {
+              "value": "0b011",
+              "meaning": "250 ms"
+            },
+            {
+              "value": "0b100",
+              "meaning": "500 ms"
+            },
+            {
+              "value": "0b101",
+              "meaning": "1000 ms"
+            },
+            {
+              "value": "0b110",
+              "meaning": "10 ms"
+            },
+            {
+              "value": "0b111",
+              "meaning": "20 ms"
+            }
+          ],
+          "source": {
+            "page": 30,
+            "quote": "Bit 7, 6, 5 t_sb[2:0] Controls inactive duration tstandby in normal mode."
+          }
+        },
+        {
+          "name": "filter",
+          "msb": 4,
+          "lsb": 2,
+          "access": "rw",
+          "description": "Controls the time constant of the IIR filter. Writing this field resets the filter.",
+          "values": [
+            {
+              "value": "0b000",
+              "meaning": "Filter off"
+            },
+            {
+              "value": "0b001",
+              "meaning": "2"
+            },
+            {
+              "value": "0b010",
+              "meaning": "4"
+            },
+            {
+              "value": "0b011",
+              "meaning": "8"
+            },
+            {
+              "value": "0b100",
+              "meaning": "16"
+            },
+            {
+              "value": "0b101",
+              "meaning": "16 (others)"
+            },
+            {
+              "value": "0b110",
+              "meaning": "16 (others)"
+            },
+            {
+              "value": "0b111",
+              "meaning": "16 (others)"
+            }
+          ],
+          "source": {
+            "page": 30,
+            "quote": "Bit 4, 3, 2 filter[2:0] Controls the time constant of the IIR filter."
+          }
+        },
+        {
+          "name": "spi3w_en",
+          "msb": 0,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Enables 3-wire SPI interface when set to 1.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "4-wire SPI"
+            },
+            {
+              "value": "0b1",
+              "meaning": "3-wire SPI enabled"
+            }
+          ],
+          "source": {
+            "page": 30,
+            "quote": "Bit 0 spi3w_en[0] Enables 3-wire SPI interface when set to"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "config 0xF5 spi3w_en[0] 0x00"
+      }
+    },
+    {
+      "name": "press_msb",
+      "address": "0xF7",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x80",
+      "description": "MSB part up[19:12] of raw pressure measurement output.",
+      "fields": [
+        {
+          "name": "press_msb",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Raw pressure up[19:12].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xF7 press_msb[7:0] Contains the MSB part up[19:12] of the raw pressure"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "press_msb 0xF7"
+      }
+    },
+    {
+      "name": "press_lsb",
+      "address": "0xF8",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "LSB part up[11:4] of raw pressure measurement output.",
+      "fields": [
+        {
+          "name": "press_lsb",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Raw pressure up[11:4].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xF8 press_lsb[7:0] Contains the LSB part up[11:4] of the raw pressure"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "press_lsb 0xF8"
+      }
+    },
+    {
+      "name": "press_xlsb",
+      "address": "0xF9",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "XLSB part up[3:0] of raw pressure in bits 7:4; bits 3:0 read 0.",
+      "fields": [
+        {
+          "name": "press_xlsb",
+          "msb": 7,
+          "lsb": 4,
+          "access": "ro",
+          "description": "Raw pressure up[3:0].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xF9 (bit 7, 6, 5, 4) press_xlsb[3:0] Contains the XLSB part up[3:0]"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "press_xlsb 0xF9 0 0 0 0 0x00"
+      }
+    },
+    {
+      "name": "temp_msb",
+      "address": "0xFA",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x80",
+      "description": "MSB part ut[19:12] of raw temperature measurement output.",
+      "fields": [
+        {
+          "name": "temp_msb",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Raw temperature ut[19:12].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xFA temp_msb[7:0] Contains the MSB part ut[19:12] of the raw"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "temp_msb 0xFA"
+      }
+    },
+    {
+      "name": "temp_lsb",
+      "address": "0xFB",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "LSB part ut[11:4] of raw temperature measurement output.",
+      "fields": [
+        {
+          "name": "temp_lsb",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Raw temperature ut[11:4].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xFB temp_lsb[7:0] Contains the LSB part ut[11:4] of the raw"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "temp_lsb 0xFB"
+      }
+    },
+    {
+      "name": "temp_xlsb",
+      "address": "0xFC",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "XLSB part ut[3:0] of raw temperature in bits 7:4; bits 3:0 read 0.",
+      "fields": [
+        {
+          "name": "temp_xlsb",
+          "msb": 7,
+          "lsb": 4,
+          "access": "ro",
+          "description": "Raw temperature ut[3:0].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xFC (bit 7, 6, 5, 4) temp_xlsb[3:0] Contains the XLSB part ut[3:0] of the raw"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "temp_xlsb 0xFC 0 0 0 0 0x00"
+      }
+    },
+    {
+      "name": "hum_msb",
+      "address": "0xFD",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x80",
+      "description": "MSB part uh[15:8] of raw humidity measurement output.",
+      "fields": [
+        {
+          "name": "hum_msb",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Raw humidity uh[15:8].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xFD hum_msb[7:0] Contains the MSB part uh[15:8] of the raw humidity"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "hum_msb 0xFD 0x80"
+      }
+    },
+    {
+      "name": "hum_lsb",
+      "address": "0xFE",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "LSB part uh[7:0] of raw humidity measurement output.",
+      "fields": [
+        {
+          "name": "hum_lsb",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Raw humidity uh[7:0].",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "0xFE temp_lsb[7:0] Contains the LSB part uh[7:0] of the raw humidity"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "hum_lsb 0xFE 0x00"
+      }
+    }
+  ],
+  "notes": [
+    "Calibration data are given as ranges (calib00..calib25 at 0x88…0xA1 and calib26..calib41 at 0xE1…0xF0); each is represented by one entry at its first address. Individual compensation words dig_T1..dig_H6 are mapped in Table 16 (page 24).",
+    "Range conflict: Table 18 lists calib26..calib41 at 0xE1…0xF0, while section 4.2.2 text says calibration is stored at 0x88…0xA1 and 0xE1…0xE7. Table 16 only uses 0xE1-0xE7 for dig_H2..dig_H6. Register-table range used.",
+    "Table 31 names the 0xFE field 'temp_lsb[7:0]', but the memory map (Table 18) names it hum_lsb<7:0>; hum_lsb is used. Section 5.4.9 text also wrongly describes the 'hum' register as containing raw temperature ut[19:0] (copy-paste error).",
+    "Tables 29/30 name the xlsb fields press_xlsb[3:0] / temp_xlsb[3:0] (data bits up[3:0]/ut[3:0]), but they physically occupy register bits 7:4 (memory map: press_xlsb<7:4>, temp_xlsb<7:4>); bits 3:0 read as 0. msb/lsb given as register bit positions 7:4.",
+    "Table 29 says press_xlsb 'Contents depend on temperature resolution' and Table 30 says temp_xlsb 'Contents depend on pressure resolution'; these appear swapped relative to section 3.4.",
+    "Table 26 says filter settings are in Table 27, but filter settings are actually Table 28 (Table 27 is t_sb).",
+    "Reserved bits not described: config bit 1, status bits 7:4 and 2:1, ctrl_hum bits 7:3. Reserved registers should not be written and read values are not guaranteed.",
+    "mode values 01 and 10 both select forced mode. osrs_* values 101 and 'others' (110, 111) all select x16; filter 100 and 'others' select coefficient 16.",
+    "Skipped pressure/temperature measurements set output to 0x80000; skipped humidity sets output to 0x8000. Reset values 0x80 of msb registers correspond to this.",
+    "ctrl_hum changes only take effect after a write to ctrl_meas. Writes to config in normal mode may be ignored.",
+    "I2C: Standard, Fast and High Speed modes supported, but no numeric maximum SCL frequency is given in the provided pages; i2c_max_hz left null. Address LSB set by SDO pin (GND=0x76, VDDIO=0x77).",
+    "SPI: modes '00' and '11' supported, auto-selected by SCK level at CSB falling edge. Maximum SPI clock is in Table 34 (page 37), which is not included in the provided pages; spi_max_hz left null.",
+    "SPI command byte: bit 7 is RW (1 = read, 0 = write), bits 6:0 are the register address (register address MSB dropped, e.g. 0xF7 read uses byte 0xF7, write uses 0x77). There is no multibyte bit: reads auto-increment automatically; multi-byte writes use address/data pairs.",
+    "Calibration register reset values are 'individual' (device-specific), so reset is null."
+  ]
+}
