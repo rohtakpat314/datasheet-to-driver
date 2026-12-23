@@ -8,23 +8,24 @@ Design review: https://claude.ai/artifact/WpfuP34oSRqf5RAZHdZQK6
 
 ## Headline result
 
-From the Bosch BME280 datasheet PDF, with no hand-written addresses or bit
-positions:
+From two vendors' datasheet PDFs, with no hand-written addresses, bit
+positions or bus settings:
 
-| Check | Result |
-| --- | --- |
-| Register map extracted by Claude vs hand-checked reference | 70 / 70 facts correct |
-| Quotes backing each value found in the PDF text | 36 / 36 |
-| Generated program ROM vs the one written by hand in phase 1 | identical, op for op |
-| Generated driver in simulation against an IR-built chip model | all bus traffic as specified, no illegal writes, decodes 25.08 C |
-| iCE40UP5K bitstream from the generated driver | bit-identical to the hand-written build (400 LCs, 50.8 MHz, PR-3 pass) |
+| Check | Bosch BME280 (I2C) | Analog Devices ADXL345 (SPI) |
+| --- | --- | --- |
+| Register map extracted by Claude vs hand-checked reference | 70 / 70 facts correct | 140 / 140 facts correct |
+| Quotes backing each value found in the PDF text | 36 / 36 | 93 / 93 |
+| Bus settings derived from the IR | I2C address 0x76 | SPI mode 3, read flag 0x80, address mask 0x3F, 5 MHz max |
+| Generated driver in simulation against an IR-built chip model | all bus traffic as specified, no illegal writes, decodes 25.08 C | same, with SCLK limit enforced; decodes x/y/z in g |
+| iCE40UP5K bitstream from the generated driver | bit-identical to the hand-written build; 400 LCs, 50.8 MHz | 306 LCs (5.8%), 54.0 MHz |
+| PDR PR-1 (>= 95% field accuracy) and PR-3 (>= 50 MHz, < 15% LUTs) | pass | pass |
 
-SPI (ADXL345, generated from the hand-written reference map until its
-datasheet is extracted): the generator derives SPI mode 3 and the 0x80 / 0x3F
-command layout from the IR, the generated driver passes simulation with the
-datasheet's 5 MHz SCLK limit enforced, and decodes x/y/z in g. Its bitstream
-uses 306 LCs (5.8%) at 54.0 MHz (PR-3 pass).
+The generated BME280 program ROM is also op-for-op identical to the one
+written by hand in phase 1. Extraction cost about $0.50 per datasheet.
 
+Datasheet errors Claude flagged in its notes instead of copying: BME280 Table 31
+names the 0xFE field `temp_lsb` (memory map: `hum_lsb`) and gives the xlsb
+fields as bits [3:0] (they sit in 7:4); ADXL345 page 31 says "OFXZ" for OFSZ.
 ```
 datasheets/bme280.pdf --(python -m extract)--> ir/bme280.json
 drivers/bme280.json + ir/bme280.json --(python -m gen)--> generated/bme280/{bme280_program.sv, bme280_regs.h}
@@ -137,9 +138,10 @@ SPI wiring (PMOD1A, standard SPI PMOD order): P1A1 = CS, P1A2 = MOSI (SDA/SDI),
 P1A3 = MISO (SDO), P1A4 = SCLK, plus 3V3 and GND. Pin numbers are from memory
 of the board; check them against the official iCEBreaker PCF first.
 
-`ir/adxl345.json` is a stand-in built from `references/adxl345.json`
-(`python -m extract.reference`); every quote in it says so. Replace it with a
-real extraction once `datasheets/adxl345.pdf` is in place.
+Before a datasheet is extracted, `python -m extract.reference` can build a
+stand-in IR from a hand-written reference (every quote in it says so); the
+ADXL345 driver was developed that way and then regenerated from the real
+extraction, which left the program ROM and bitstream unchanged.
 
 The checked-in `generated/` files are tested to match a fresh generation, so
 they can't drift from the IR.
