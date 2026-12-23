@@ -233,3 +233,25 @@ def test_schema_is_json_serializable():
     schema = RegisterMap.model_json_schema()
     assert "registers" in schema["properties"]
     copy.deepcopy(schema)
+
+
+@pytest.mark.parametrize("a, b", [("MOD[1:0]", "MOD"), ("press_xlsb<7:4>", "press_xlsb"), ("T/nA", "TnA")])
+def test_field_names_ignore_bit_range_suffix(a, b):
+    from extract.score import norm_name
+    assert norm_name(a) == norm_name(b)
+
+
+def test_width_scored_when_reference_gives_it():
+    ref = load_reference(REFS / "tmp117.json")
+    ir = ir_from_reference(ref)
+    assert score(ir, ref).accuracy == 1.0
+    ir.registers[0].width = 8                               # 16-bit register read as a byte
+    sc = score(ir, ref)
+    assert any("width 8, expected 16" in m for m in sc.mismatches)
+
+
+def test_all_references_are_valid_irs():
+    for path in sorted(REFS.glob("*.json")):
+        ref = load_reference(path)
+        assert check_ir(ir_from_reference(ref)) == [], path.name
+        assert ref["verified_against_pdf"] in (True, "registers only"), path.name
