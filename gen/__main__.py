@@ -21,12 +21,15 @@ ROOT = Path(__file__).resolve().parent.parent
 def build(spec_path: Path, out_root: Path) -> list[Path]:
     spec = DriverSpec.load(spec_path)
     rm = RegMap.load(spec.ir_path(spec_path))
-    prog = compile_program(spec, rm)
     out = out_root / spec.chip.lower()
     out.mkdir(parents=True, exist_ok=True)
+    # The header needs only the register map, so write it even if the program can't be built.
+    header = out / f"{spec.chip.lower()}_regs.h"
+    header.write_bytes(c_header.generate(rm).encode("utf-8"))
+    prog = compile_program(spec, rm)
     files = {
         out / f"{sv_program.module_name(spec.chip)}.sv": sv_program.generate(prog),
-        out / f"{spec.chip.lower()}_regs.h": c_header.generate(rm),
+        header: c_header.generate(rm),
     }
     if spec.bus == "spi":
         sb = spi_bus.spi_bus(rm, mode=spec.spi_mode, spi_hz=spec.spi_hz)
