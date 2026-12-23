@@ -1,7 +1,7 @@
 {
   "chip": "ADXL345",
-  "verified_against_pdf": false,
-  "note": "Hand-written from the ADXL345 register map (Analog Devices datasheet, Table 19). Reserved 0x01-0x1C not scored. Verify against the PDF before trusting scores.",
+  "verified_against_pdf": true,
+  "note": "Checked against ADXL345 datasheet Rev. G: Table 19 register map (p.23), Tables 25/26/34 field layouts (p.25-27), 5 MHz max SPI clock (p.14). Reserved 0x01-0x1C not scored.",
   "bus": {
     "protocols": ["i2c", "spi"],
     "i2c_addresses": ["0x1D", "0x53"],
