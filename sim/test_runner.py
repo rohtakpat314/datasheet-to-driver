@@ -63,28 +63,33 @@ SPECS = sorted((ROOT / "drivers").glob("*.json"))
 
 @pytest.mark.parametrize("spec", SPECS, ids=[s.stem for s in SPECS])
 def test_generated_driver(spec):
-    """Simulate the checked-in generated ROM for each driver spec."""
+    """Simulate the checked-in generated driver for each driver spec."""
+    import json
     chip = spec.stem
+    bus = json.loads(spec.read_text())["bus"]
     build_dir = BUILD / f"sim_gen_{chip}"
+    common = [RTL / "uart" / "uart_tx.sv", RTL / "core" / "reg_sequencer.sv", GENERATED / chip / f"{chip}_program.sv"]
+    if bus == "i2c":
+        sources = [RTL / "i2c" / "i2c_byte_engine.sv", RTL / "i2c" / "i2c_reg_master.sv", *common,
+                   RTL / "core" / "sensor_system.sv", SIM / "tb_system.sv"]
+        top = "tb_system"
+        defines = {"SENSOR_PROGRAM": f"{chip}_program"}
+    else:
+        sources = [RTL / "spi" / "spi_reg_master.sv", *common, RTL / "core" / "spi_sensor_system.sv",
+                   GENERATED / chip / f"{chip}_system.sv", SIM / "tb_spi_system.sv"]
+        top = "tb_spi_system"
+        defines = {"SENSOR_PROGRAM": f"{chip}_program", "SENSOR_SYSTEM": f"{chip}_system"}
     runner = get_runner("icarus")
     runner.build(
-        sources=[
-            RTL / "i2c" / "i2c_byte_engine.sv",
-            RTL / "i2c" / "i2c_reg_master.sv",
-            RTL / "uart" / "uart_tx.sv",
-            RTL / "core" / "reg_sequencer.sv",
-            GENERATED / chip / f"{chip}_program.sv",
-            RTL / "core" / "sensor_system.sv",
-            SIM / "tb_system.sv",
-        ],
-        hdl_toplevel="tb_system",
-        defines={"SENSOR_PROGRAM": f"{chip}_program"},
+        sources=sources,
+        hdl_toplevel=top,
+        defines=defines,
         build_dir=build_dir,
         waves=True,
         always=True,
     )
     runner.test(
-        hdl_toplevel="tb_system",
+        hdl_toplevel=top,
         test_module="test_generated",
         test_dir=SIM,
         build_dir=build_dir,
