@@ -1,4 +1,4 @@
-![Datasheet-to-driver: sensor datasheet PDF in, tested FPGA driver out](docs/img/banner.png)
+![Datasheet-to-driver: sensor datasheet PDF in, tested FPGA driver out](docs/img/banner.jpg)
 
 [![CI](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml)
 
