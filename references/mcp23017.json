@@ -1,0 +1,39 @@
+{
+  "chip": "MCP23017",
+  "vendor": "Microchip",
+  "verified_against_pdf": true,
+  "note": "Written from MCP23017/MCP23S17 datasheet DS20001952D: Table 3-1 register addresses (p.12) and Table 3-5 control register summary for IOCON.BANK = 0 (p.17-18), the power-on default. Per-register headings (p.18-23) use BANK = 1 addresses; this reference deliberately uses BANK = 0. IOCON appears at both 0x0A and 0x0B. INTF and INTCAP are read-only (p.22-23). I2C opcode 0100 A2 A1 A0 (p.15), 1.7 MHz max (p.6). The SPI part is a different chip (MCP23S17), so the bus is I2C only.",
+  "bus": {
+    "protocols": ["i2c"],
+    "i2c_addresses": ["0x20", "0x21", "0x22", "0x23", "0x24", "0x25", "0x26", "0x27"],
+    "i2c_max_hz": 1700000
+  },
+  "registers": [
+    {"name": "IODIRA", "address": "0x00", "access": "rw", "reset": "0xFF"},
+    {"name": "IODIRB", "address": "0x01", "access": "rw", "reset": "0xFF"},
+    {"name": "IPOLA", "address": "0x02", "access": "rw", "reset": "0x00"},
+    {"name": "IPOLB", "address": "0x03", "access": "rw", "reset": "0x00"},
+    {"name": "GPINTENA", "address": "0x04", "access": "rw", "reset": "0x00"},
+    {"name": "GPINTENB", "address": "0x05", "access": "rw", "reset": "0x00"},
+    {"name": "DEFVALA", "address": "0x06", "access": "rw", "reset": "0x00"},
+    {"name": "DEFVALB", "address": "0x07", "access": "rw", "reset": "0x00"},
+    {"name": "INTCONA", "address": "0x08", "access": "rw", "reset": "0x00"},
+    {"name": "INTCONB", "address": "0x09", "access": "rw", "reset": "0x00"},
+    {"name": "IOCON", "address": "0x0A", "access": "rw", "reset": "0x00",
+     "fields": [{"name": "BANK", "msb": 7, "lsb": 7}, {"name": "MIRROR", "msb": 6, "lsb": 6},
+                {"name": "SEQOP", "msb": 5, "lsb": 5}, {"name": "DISSLW", "msb": 4, "lsb": 4},
+                {"name": "HAEN", "msb": 3, "lsb": 3}, {"name": "ODR", "msb": 2, "lsb": 2},
+                {"name": "INTPOL", "msb": 1, "lsb": 1}]},
+    {"name": "IOCON", "address": "0x0B", "access": "rw", "reset": "0x00"},
+    {"name": "GPPUA", "address": "0x0C", "access": "rw", "reset": "0x00"},
+    {"name": "GPPUB", "address": "0x0D", "access": "rw", "reset": "0x00"},
+    {"name": "INTFA", "address": "0x0E", "access": "ro", "reset": "0x00"},
+    {"name": "INTFB", "address": "0x0F", "access": "ro", "reset": "0x00"},
+    {"name": "INTCAPA", "address": "0x10", "access": "ro", "reset": "0x00"},
+    {"name": "INTCAPB", "address": "0x11", "access": "ro", "reset": "0x00"},
+    {"name": "GPIOA", "address": "0x12", "access": "rw", "reset": "0x00"},
+    {"name": "GPIOB", "address": "0x13", "access": "rw", "reset": "0x00"},
+    {"name": "OLATA", "address": "0x14", "access": "rw", "reset": "0x00"},
+    {"name": "OLATB", "address": "0x15", "access": "rw", "reset": "0x00"}
+  ]
+}
