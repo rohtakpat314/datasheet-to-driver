@@ -57,6 +57,42 @@ def test_system():
     )
 
 
+GENERATED = ROOT / "generated"
+SPECS = sorted((ROOT / "drivers").glob("*.json"))
+
+
+@pytest.mark.parametrize("spec", SPECS, ids=[s.stem for s in SPECS])
+def test_generated_driver(spec):
+    """Simulate the checked-in generated ROM for each driver spec."""
+    chip = spec.stem
+    build_dir = BUILD / f"sim_gen_{chip}"
+    runner = get_runner("icarus")
+    runner.build(
+        sources=[
+            RTL / "i2c" / "i2c_byte_engine.sv",
+            RTL / "i2c" / "i2c_reg_master.sv",
+            RTL / "uart" / "uart_tx.sv",
+            RTL / "core" / "reg_sequencer.sv",
+            GENERATED / chip / f"{chip}_program.sv",
+            RTL / "core" / "sensor_system.sv",
+            SIM / "tb_system.sv",
+        ],
+        hdl_toplevel="tb_system",
+        defines={"SENSOR_PROGRAM": f"{chip}_program"},
+        build_dir=build_dir,
+        waves=True,
+        always=True,
+    )
+    runner.test(
+        hdl_toplevel="tb_system",
+        test_module="test_generated",
+        test_dir=SIM,
+        build_dir=build_dir,
+        extra_env={"GEN_SPEC": str(spec)},
+        waves=True,
+    )
+
+
 @pytest.mark.parametrize("mode", [0, 1, 2, 3])
 def test_spi_master(mode):
     cpol, cpha = mode >> 1, mode & 1
