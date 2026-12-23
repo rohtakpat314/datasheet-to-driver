@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Turn a sensor datasheet PDF into a verified FPGA driver: register map, SystemVerilog, C header, simulation and iCE40 bitstream."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
 dependencies = [
     "anthropic>=2.25",
     "pypdf>=7",
