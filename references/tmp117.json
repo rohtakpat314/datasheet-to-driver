@@ -1,0 +1,30 @@
+{
+  "chip": "TMP117",
+  "vendor": "Texas Instruments",
+  "verified_against_pdf": true,
+  "note": "Written from TMP117 datasheet SNOSD82D: Table 7-3 register map (p.25), Configuration register field table (p.27-28), address table 7-2 (p.21), fast-mode 400 kHz (p.7). Registers are 16-bit. EEPROM1-3 resets are 'xxxxh' (device-specific), so null. Figure 7-14 marks Soft_Reset R-0 but its field table says R/W.",
+  "bus": {
+    "protocols": ["i2c"],
+    "i2c_addresses": ["0x48", "0x49", "0x4A", "0x4B"],
+    "i2c_max_hz": 400000
+  },
+  "registers": [
+    {"name": "Temp_Result", "address": "0x00", "width": 16, "access": "ro", "reset": "0x8000"},
+    {"name": "Configuration", "address": "0x01", "width": 16, "access": "rw", "reset": "0x0220",
+     "fields": [{"name": "HIGH_Alert", "msb": 15, "lsb": 15}, {"name": "LOW_Alert", "msb": 14, "lsb": 14},
+                {"name": "Data_Ready", "msb": 13, "lsb": 13}, {"name": "EEPROM_Busy", "msb": 12, "lsb": 12},
+                {"name": "MOD", "msb": 11, "lsb": 10}, {"name": "CONV", "msb": 9, "lsb": 7},
+                {"name": "AVG", "msb": 6, "lsb": 5}, {"name": "T/nA", "msb": 4, "lsb": 4},
+                {"name": "POL", "msb": 3, "lsb": 3}, {"name": "DR/Alert", "msb": 2, "lsb": 2},
+                {"name": "Soft_Reset", "msb": 1, "lsb": 1}]},
+    {"name": "THigh_Limit", "address": "0x02", "width": 16, "access": "rw", "reset": "0x6000"},
+    {"name": "TLow_Limit", "address": "0x03", "width": 16, "access": "rw", "reset": "0x8000"},
+    {"name": "EEPROM_UL", "address": "0x04", "width": 16, "access": "rw", "reset": "0x0000",
+     "fields": [{"name": "EUN", "msb": 15, "lsb": 15}, {"name": "EEPROM_Busy", "msb": 14, "lsb": 14}]},
+    {"name": "EEPROM1", "address": "0x05", "width": 16, "access": "rw", "reset": null},
+    {"name": "EEPROM2", "address": "0x06", "width": 16, "access": "rw", "reset": null},
+    {"name": "Temp_Offset", "address": "0x07", "width": 16, "access": "rw", "reset": "0x0000"},
+    {"name": "EEPROM3", "address": "0x08", "width": 16, "access": "rw", "reset": null},
+    {"name": "Device_ID", "address": "0x0F", "width": 16, "access": "ro", "reset": "0x0117"}
+  ]
+}
