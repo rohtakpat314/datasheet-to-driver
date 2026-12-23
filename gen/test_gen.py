@@ -214,3 +214,29 @@ def test_all_checked_in_drivers_up_to_date(tmp_path):
         for path in build(spec, tmp_path):
             committed = ROOT / "generated" / path.parent.name / path.name
             assert committed.read_bytes() == path.read_bytes(), f"{committed} is stale: run python -m gen"
+
+
+# --- drafted specs ----------------------------------------------------------------
+
+from gen.draft import draft_spec  # noqa: E402
+
+
+@pytest.mark.parametrize("chip, ident, first, last", [
+    ("lis3dh", "WHO_AM_I", "OUT_X_L", "OUT_Z_H"),
+    ("adxl345", "DEVID", "DATAX0", "DATAZ1"),
+    ("bme280", "id", "press_msb", "hum_lsb"),
+    ("mcp23017", None, "GPIOA", "GPIOB"),
+])
+def test_draft_reads_id_and_data_block(chip, ident, first, last):
+    spec = draft_spec(RegMap.load(ROOT / "ir" / f"{chip}.json"), f"../ir/{chip}.json")
+    assert [s["read"] for s in spec["init"]] == ([ident] if ident else [])
+    assert spec["loop"] == [{"read": first, "through": last}]
+    assert spec["i2c_address"] and "_todo" in spec
+    DriverSpec.model_validate(spec)                       # drafts are valid specs
+
+
+def test_16_bit_registers_rejected_with_explanation():
+    rm = RegMap.load(ROOT / "ir" / "tmp117.json")
+    spec = DriverSpec.model_validate(draft_spec(rm, "../ir/tmp117.json"))
+    with pytest.raises(RegMapError, match="16-bit register"):
+        compile_program(spec, rm)
