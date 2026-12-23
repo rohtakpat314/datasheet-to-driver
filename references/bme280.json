@@ -1,0 +1,45 @@
+{
+  "chip": "BME280",
+  "verified_against_pdf": "registers only",
+  "note": "Registers, addresses, reset values, access types and field names checked against Table 18 (memory map, page 27) of BST-BME280-DS001 rev 1.24. Bus section not yet checked. Calibration ranges 0x88-0xA1 and 0xE1-0xF0 are not scored.",
+  "bus": {
+    "protocols": ["i2c", "spi"],
+    "i2c_addresses": ["0x76", "0x77"],
+    "spi_modes": [0, 3],
+    "spi_read_bit": 7,
+    "spi_read_is_one": true
+  },
+  "registers": [
+    {"name": "hum_lsb",    "address": "0xFE", "access": "ro", "reset": "0x00"},
+    {"name": "hum_msb",    "address": "0xFD", "access": "ro", "reset": "0x80"},
+    {"name": "temp_xlsb",  "address": "0xFC", "access": "ro", "reset": "0x00"},
+    {"name": "temp_lsb",   "address": "0xFB", "access": "ro", "reset": "0x00"},
+    {"name": "temp_msb",   "address": "0xFA", "access": "ro", "reset": "0x80"},
+    {"name": "press_xlsb", "address": "0xF9", "access": "ro", "reset": "0x00"},
+    {"name": "press_lsb",  "address": "0xF8", "access": "ro", "reset": "0x00"},
+    {"name": "press_msb",  "address": "0xF7", "access": "ro", "reset": "0x80"},
+    {"name": "config",     "address": "0xF5", "access": "rw", "reset": "0x00",
+     "fields": [
+       {"name": "t_sb",     "msb": 7, "lsb": 5},
+       {"name": "filter",   "msb": 4, "lsb": 2},
+       {"name": "spi3w_en", "msb": 0, "lsb": 0}
+     ]},
+    {"name": "ctrl_meas",  "address": "0xF4", "access": "rw", "reset": "0x00",
+     "fields": [
+       {"name": "osrs_t", "msb": 7, "lsb": 5},
+       {"name": "osrs_p", "msb": 4, "lsb": 2},
+       {"name": "mode",   "msb": 1, "lsb": 0}
+     ]},
+    {"name": "status",     "address": "0xF3", "access": "ro", "reset": "0x00",
+     "fields": [
+       {"name": "measuring", "msb": 3, "lsb": 3},
+       {"name": "im_update", "msb": 0, "lsb": 0}
+     ]},
+    {"name": "ctrl_hum",   "address": "0xF2", "access": "rw", "reset": "0x00",
+     "fields": [
+       {"name": "osrs_h", "msb": 2, "lsb": 0}
+     ]},
+    {"name": "reset",      "address": "0xE0", "access": "wo", "reset": "0x00"},
+    {"name": "id",         "address": "0xD0", "access": "ro", "reset": "0x60"}
+  ]
+}
