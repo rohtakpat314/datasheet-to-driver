@@ -1,6 +1,6 @@
 # Datasheet-to-driver
 
-[![CI](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml/badge.svg)](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml)
+[![CI](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml)
 
 **Drop in a sensor datasheet PDF, get a verified FPGA driver.** Claude reads the
 register map (every value backed by a quote checked against the PDF), and
