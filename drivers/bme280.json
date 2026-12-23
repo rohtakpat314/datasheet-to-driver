@@ -1,0 +1,18 @@
+{
+  "chip": "BME280",
+  "ir": "../ir/bme280.json",
+  "bus": "i2c",
+  "i2c_address": "0x76",
+  "startup_ms": 20,
+  "init": [
+    {"write": "ctrl_hum", "fields": {"osrs_h": 1}},
+    {"write": "ctrl_meas", "fields": {"osrs_t": 1, "osrs_p": 1, "mode": "0b11"}},
+    {"read": "id"},
+    {"read": "calib00..calib25", "count": 26},
+    {"read": "calib26..calib41", "count": 7}
+  ],
+  "loop": [
+    {"read": "press_msb", "through": "hum_lsb"}
+  ],
+  "period_ms": 1000
+}
