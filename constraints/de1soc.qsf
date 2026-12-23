@@ -1,0 +1,38 @@
+# Terasic DE1-SoC (Cyclone V SoC 5CSEMA5F31C6): pins for top_de1soc.
+# scripts/build_de1soc.py copies this into build/de1soc/ and adds the source
+# files and build settings, so don't add files here.
+#
+# CHECK THESE PIN NUMBERS ONCE against the DE1-SoC User Manual (tables for
+# CLOCK_50, KEY, LEDR and GPIO_0) or the board's official DE1_SoC.qsf before
+# programming. The port names match Terasic's, so the official file's lines
+# for CLOCK_50, KEY[0], LEDR[0..1] and GPIO_0[0..2] can replace these.
+
+set_global_assignment -name FAMILY "Cyclone V"
+set_global_assignment -name DEVICE 5CSEMA5F31C6
+set_global_assignment -name TOP_LEVEL_ENTITY top_de1soc
+set_global_assignment -name SDC_FILE de1soc.sdc
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED"
+
+# 50 MHz clock
+set_location_assignment PIN_AF14 -to CLOCK_50
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to CLOCK_50
+
+# KEY[0]: reset button (active low)
+set_location_assignment PIN_AA14 -to KEY[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to KEY[0]
+
+# LEDR[0]: bus activity, LEDR[1]: sensor didn't answer
+set_location_assignment PIN_V16 -to LEDR[0]
+set_location_assignment PIN_W16 -to LEDR[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to LEDR[1]
+
+# GPIO_0 (JP1): [0] = SCL (pin 1), [1] = SDA (pin 2), [2] = UART TX (pin 3)
+set_location_assignment PIN_AC18 -to GPIO_0[0]
+set_location_assignment PIN_Y17 -to GPIO_0[1]
+set_location_assignment PIN_AD17 -to GPIO_0[2]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO_0[0]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO_0[1]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GPIO_0[2]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to GPIO_0[0]
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to GPIO_0[1]
