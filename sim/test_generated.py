@@ -45,18 +45,27 @@ def sample_data(chip: str) -> dict[int, int]:
     if chip.upper() == "ADXL345":
         import adxl345_model as adxl
         return {adxl.DATAX0 + i: v for i, v in enumerate(adxl.RAW_DATA)}
+    if chip.upper() == "TMP117":
+        return {0x00: 0x0C80}          # Temp_Result: 3200 x 7.8125 mC = 25.000 C
     return {}
 
 
 def expected_lines(prog, model: IRChipModel, loops: int) -> list[str]:
-    """What the sequencer should print, given what the model will return."""
+    """What the sequencer should print, given what the model will return.
+    16-bit values print as four digits, in bus byte order (first byte high)."""
+    def wire(v: int) -> int:
+        return ((v & 0xFF) << 8 | v >> 8) if model.lsb_first else v
+
     def lines(ops):
         out = []
         for op in ops:
+            digits = 4 if op.wide else 2
             if op.kind == "WR":
-                out.append(f"{op.addr:02X}<{op.arg:02X}")
+                out.append(f"{op.addr:02X}<{op.arg:0{digits}X}")
             elif op.kind == "RD":
-                out += [f"{op.addr + i:02X}={model.read_reg(op.addr + i):02X}" for i in range(op.arg)]
+                for i in range(op.arg):
+                    v = model.read_reg(op.addr + i)
+                    out.append(f"{op.addr + i:02X}={(wire(v) if op.wide else v):0{digits}X}")
         return out
     return lines(prog.ops[:prog.loop_start]) + lines(prog.ops[prog.loop_start:]) * loops
 
@@ -97,7 +106,8 @@ async def test_generated_driver(dut):
     # Every configured write landed in the model with the intended value.
     for op in prog.ops:
         if op.kind == "WR" and model.access.get(op.addr) == "rw":
-            assert model.regs[op.addr] == op.arg, f"0x{op.addr:02X} = 0x{model.regs[op.addr]:02X}"
+            value = ((op.arg & 0xFF) << 8 | op.arg >> 8) if op.wide and model.lsb_first else op.arg
+            assert model.regs[op.addr] == value, f"0x{op.addr:02X} = 0x{model.regs[op.addr]:02X}"
     dut._log.info(f"{spec.chip}: {len(want)} UART lines matched, {len(model.writes)} writes, no violations")
 
     if spec.chip.upper() == "ADXL345":
@@ -109,6 +119,15 @@ async def test_generated_driver(dut):
         assert samples[0].z_g == 1.0
         dut._log.info(f"decoded x={samples[0].x_g:+.3f} g, y={samples[0].y_g:+.3f} g, "
                       f"z={samples[0].z_g:+.3f} g from the generated SPI driver")
+
+    if spec.chip.upper() == "TMP117":
+        sys.path.insert(0, str(ROOT / "host"))
+        from tmp117_decode import Decoder as TempDecoder
+        dec = TempDecoder()
+        temps = [t for t in (dec.feed(l) for l in rx.lines) if t is not None]
+        assert dec.device_id == 0x0117 and len(temps) >= 2
+        assert temps[0] == 25.0
+        dut._log.info(f"decoded {temps[0]:.4f} C from 16-bit reads by the generated driver")
 
     if spec.chip.upper() == "BME280":
         sys.path.insert(0, str(ROOT / "host"))
