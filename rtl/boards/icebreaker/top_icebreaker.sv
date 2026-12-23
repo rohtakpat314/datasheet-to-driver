@@ -28,12 +28,13 @@ module top_icebreaker (
     // Power-on reset, held while the button is pressed.
     logic [7:0] por = 8'd0;
     logic [1:0] btn_sync = 2'b11;
+    logic       rst = 1'b1;     // a flop, so reset fan-out starts at a register
     always_ff @(posedge clk) begin
         btn_sync <= {btn_sync[0], BTN_N};
         if (!btn_sync[1])      por <= 8'd0;
         else if (por != 8'hFF) por <= por + 8'd1;
+        rst <= (por != 8'hFF);
     end
-    wire rst = (por != 8'hFF);
 
     // Open-drain I2C pins: output enable pulls low, input is synchronized.
     wire scl_oe, sda_oe, scl_pin, sda_pin;
