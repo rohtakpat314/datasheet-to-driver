@@ -146,3 +146,71 @@ def test_program_too_long_for_rom(bme):
     spec = DriverSpec(chip="BME280", ir="x", bus="i2c", init=[WaitStep(wait_ms=4)] * 40)
     with pytest.raises(RegMapError, match="ROM holds"):
         compile_program(spec, bme)
+
+
+# --- SPI bus parameters --------------------------------------------------------
+
+from gen.spi_bus import generate_system, spi_bus  # noqa: E402
+
+ADXL_IR = ROOT / "ir" / "adxl345.json"
+
+
+@pytest.fixture(scope="module")
+def adxl() -> RegMap:
+    return RegMap.load(ADXL_IR)
+
+
+def test_adxl345_spi_layout(adxl):
+    sb = spi_bus(adxl)
+    assert (sb.cpol, sb.cpha) == (1, 1)            # mode 3 only
+    assert (sb.read_flag, sb.write_flag) == (0x80, 0x00)
+    assert sb.addr_mask == 0x3F                     # bit 6 is the multi-byte bit
+    assert sb.spi_hz == 1_000_000 and sb.max_hz == 5_000_000
+
+
+def test_bme280_spi_layout(bme):
+    sb = spi_bus(bme)
+    assert sb.mode == 3 and sb.addr_mask == 0x7F    # 7 address bits, bit 7 = read
+
+
+@pytest.mark.parametrize("kwargs, msg", [
+    ({"mode": 0}, "not supported"),
+    ({"spi_hz": 6_000_000}, "above the datasheet maximum"),
+])
+def test_spi_settings_outside_datasheet_rejected(adxl, kwargs, msg):
+    with pytest.raises(RegMapError, match=msg):
+        spi_bus(adxl, **kwargs)
+
+
+def test_spi_read_low_polarity():
+    ir = RegMap.load(ADXL_IR).ir.model_copy(deep=True)
+    ir.bus.spi_read_is_one = False
+    sb = spi_bus(RegMap(ir))
+    assert (sb.read_flag, sb.write_flag) == (0x00, 0x80)
+
+
+def test_i2c_only_chip_has_no_spi(adxl):
+    ir = adxl.ir.model_copy(deep=True)
+    ir.bus.protocols = [p for p in ir.bus.protocols if p.value == "i2c"]
+    with pytest.raises(RegMapError, match="no SPI"):
+        spi_bus(RegMap(ir))
+
+
+def test_system_wrapper_parameters(adxl):
+    sv = generate_system(adxl, spi_bus(adxl, spi_hz=5_000_000))
+    for text in ("module adxl345_system", "SPI_HZ    = 5000000", ".CPOL      (1'b1)",
+                 ".READ_FLAG (8'h80)", ".ADDR_MASK (8'h3F)"):
+        assert text in sv
+
+
+def test_adxl345_bring_up_values(adxl):
+    assert adxl.encode("BW_RATE", {"Rate": "0b1010"}) == 0x0A
+    assert adxl.encode("DATA_FORMAT", {"FULL_RES": 1, "Range": "0b11"}) == 0x0B
+    assert adxl.encode("POWER_CTL", {"Measure": 1}) == 0x08
+
+
+def test_all_checked_in_drivers_up_to_date(tmp_path):
+    for spec in sorted((ROOT / "drivers").glob("*.json")):
+        for path in build(spec, tmp_path):
+            committed = ROOT / "generated" / path.parent.name / path.name
+            assert committed.read_bytes() == path.read_bytes(), f"{committed} is stale: run python -m gen"
