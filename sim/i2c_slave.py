@@ -6,7 +6,9 @@ where 1 pulls the line low. Supports register-pointer style devices:
     write: START, ADDR+W, REG, DATA..., STOP
     read:  START, ADDR+W, REG, rSTART, ADDR+R, DATA... (master NACKs last), STOP
 
-Subclasses provide read_reg() and write_reg().
+Subclasses provide read_reg() and write_reg(). Models whose registers are
+wider than a byte override the byte-stream hooks (set_pointer, begin_read,
+next_read_byte, write_byte) instead.
 """
 
 from __future__ import annotations
@@ -49,6 +51,24 @@ class I2CTarget:
 
     def write_reg(self, reg: int, value: int) -> None:
         pass
+
+    # Byte-stream hooks: one byte per register, pointer auto-increments.
+    def set_pointer(self, pointer: int) -> None:
+        self.pointer = pointer
+
+    def begin_read(self) -> None:
+        pass
+
+    def next_read_byte(self) -> int:
+        value = self.read_reg(self.pointer) & 0xFF
+        self.log.append(f"read  0x{self.pointer:02x} -> 0x{value:02x}")
+        self.pointer = (self.pointer + 1) & 0xFF
+        return value
+
+    def write_byte(self, value: int) -> None:
+        self.log.append(f"write 0x{self.pointer:02x} <- 0x{value:02x}")
+        self.write_reg(self.pointer, value)
+        self.pointer = (self.pointer + 1) & 0xFF
 
     def start(self) -> None:
         cocotb.start_soon(self._run())
@@ -126,18 +146,14 @@ class I2CTarget:
         await self._send_ack(True)
 
         if rnw:
+            self.begin_read()
             while True:
-                value = self.read_reg(self.pointer) & 0xFF
-                self.log.append(f"read  0x{self.pointer:02x} -> 0x{value:02x}")
-                self.pointer = (self.pointer + 1) & 0xFF
-                if not await self._send_byte(value):
+                if not await self._send_byte(self.next_read_byte() & 0xFF):
                     return  # master NACK: STOP follows
         else:
-            self.pointer = await self._recv_byte()
+            self.set_pointer(await self._recv_byte())
             await self._send_ack(True)
             while True:
                 value = await self._recv_byte()  # START/STOP raise out of here
-                self.log.append(f"write 0x{self.pointer:02x} <- 0x{value:02x}")
-                self.write_reg(self.pointer, value)
-                self.pointer = (self.pointer + 1) & 0xFF
+                self.write_byte(value)
                 await self._send_ack(True)
