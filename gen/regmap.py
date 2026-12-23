@@ -17,6 +17,31 @@ class RegMapError(ValueError):
     pass
 
 
+def read_json_model(model, path: Path, what: str):
+    """Load a pydantic model from a JSON file; any problem becomes one RegMapError
+    that says which file and which field, with no traceback."""
+    from pydantic import ValidationError
+    path = Path(path)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        raise RegMapError(f"{what} {path} not found") from None
+    except UnicodeDecodeError:
+        raise RegMapError(f"{what} {path} is not UTF-8 text") from None
+    try:
+        return model.model_validate_json(text)
+    except ValidationError as e:
+        problems = []
+        for err in e.errors()[:5]:
+            where = ".".join(str(x) for x in err["loc"]) or "file"
+            if err["type"] == "json_invalid":
+                problems.append(f"not valid JSON ({err['ctx'].get('error', err['msg'])})")
+            else:
+                problems.append(f"{where}: {err['msg']}")
+        more = f" (+{e.error_count() - 5} more)" if e.error_count() > 5 else ""
+        raise RegMapError(f"{what} {path}: " + "; ".join(problems) + more) from None
+
+
 def norm(name: str) -> str:
     return re.sub(r"[^0-9a-z]", "", name.lower())
 
@@ -52,7 +77,7 @@ class RegMap:
 
     @classmethod
     def load(cls, path: Path, strict: bool = True) -> "RegMap":
-        return cls(RegisterMap.model_validate_json(Path(path).read_text(encoding="utf-8")), strict=strict)
+        return cls(read_json_model(RegisterMap, path, "register map"), strict=strict)
 
     @property
     def chip(self) -> str:

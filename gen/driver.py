@@ -28,7 +28,7 @@ from typing import Literal, Optional, Union
 
 from pydantic import BaseModel, Field
 
-from .regmap import RegMap, RegMapError, parse_value
+from .regmap import RegMap, RegMapError, parse_value, read_json_model
 
 
 class WriteStep(BaseModel):
@@ -66,7 +66,7 @@ class DriverSpec(BaseModel):
 
     @classmethod
     def load(cls, path: Path) -> "DriverSpec":
-        return cls.model_validate_json(Path(path).read_text(encoding="utf-8"))
+        return read_json_model(cls, path, "driver spec")
 
     def ir_path(self, spec_path: Path) -> Path:
         return (Path(spec_path).parent / self.ir).resolve()
