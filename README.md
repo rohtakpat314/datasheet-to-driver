@@ -2,33 +2,33 @@
 
 [![CI](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/rohtakpat314/datasheet-to-driver/actions/workflows/ci.yml)
 
-**Sensor datasheet in. Verified FPGA register driver out.**
+**Give it a sensor's datasheet. Get a tested FPGA driver.**
 
-`d2d` turns a vendor PDF into synthesizable SystemVerilog in about two minutes:
+`d2d` does four things, in about two minutes:
 
-1. **Extract.** Claude reads the datasheet into a typed register map. Every value carries a verbatim quote, checked against the PDF text.
-2. **Generate.** The map and a short spec compile to a SystemVerilog sequencer ROM and a C header.
-3. **Verify.** cocotb simulates the driver against a chip model built from the extracted map.
-4. **Build.** Yosys/nextpnr bitstream for iCE40 (iCEBreaker), or a Quartus project for Cyclone V (DE1-SoC).
+1. **Reads the datasheet.** Claude finds every register. Each value comes with a quote from the PDF, and the quote is checked.
+2. **Writes the driver** in SystemVerilog, plus a C header.
+3. **Tests the driver** in simulation, against a model of the chip.
+4. **Builds it** for the iCEBreaker or the DE1-SoC FPGA board.
 
 ![d2d build: every step passes in 14 seconds](docs/img/build.png)
 
-## Results
+## Does it work?
 
-Five chips, five vendors: Bosch BME280, Analog Devices ADXL345, ST LIS3DH,
-Microchip MCP23017, Texas Instruments TMP117.
+Tested on 5 chips from 5 companies: Bosch BME280, Analog Devices ADXL345,
+ST LIS3DH, Microchip MCP23017 and Texas Instruments TMP117.
 
-| Metric | Result |
+| | Result |
 | --- | --- |
-| Register facts correct (vs. hand-checked references) | **563 / 563** |
-| Quotes found verbatim in the source PDF | **383 / 383** |
-| API cost per datasheet | **≈ $0.65** |
+| Register details correct | **563 of 563** |
+| Quotes found word for word in the PDF | **383 of 383** |
+| Cost per datasheet | **about $0.65** |
 
-Method and per-chip detail: [BENCHMARK.md](BENCHMARK.md).
+Details: [BENCHMARK.md](BENCHMARK.md)
 
-## Quick start
+## Try it
 
-Requires Python 3.10+ and [Icarus Verilog](https://bleyer.org/icarus/).
+You need Python 3.10+ and [Icarus Verilog](https://bleyer.org/icarus/).
 
 ```bash
 git clone https://github.com/rohtakpat314/datasheet-to-driver
@@ -36,74 +36,73 @@ cd datasheet-to-driver
 python -m venv .venv
 .venv\Scripts\pip install -e .
 
-.\d2d doctor          # verify the toolchain
-.\d2d build bme280    # generate, simulate and build an included driver
-.\d2d report          # open the register report
+.\d2d doctor          # check your setup
+.\d2d build bme280    # build a driver for an included chip
+.\d2d report          # see what was found in the datasheet
 ```
 
-On macOS/Linux, use `.venv/bin/pip` and `.venv/bin/d2d`. The included chips
-are pre-extracted, so no API key is needed.
+On Mac or Linux, use `.venv/bin/pip` and `.venv/bin/d2d`. You don't need an
+API key for the included chips.
 
-The report is a single offline page. For each register it shows the bit
-layout, fields, the value the driver writes, and the datasheet quote behind
-each value, with a link to the source page. Anything that needs review is
-queued under **To check**. Keys: `/` search, `j`/`k` move, `n` next to check.
+The report is one web page that works offline. Click a register to see its
+bits, the value the driver writes, and the datasheet quote behind it.
+**To check** lists anything worth a second look. Keys: `/` search, `j`/`k`
+move, `n` next to check.
 
 ![d2d report: BME280 ctrl_meas with its bits, driver value and datasheet quote](docs/img/report.png)
 
-## Your own sensor
+## Use your own sensor
 
 ```bash
 ant auth login                       # or set ANTHROPIC_API_KEY
-.\d2d build datasheets/mychip.pdf    # extract, generate, verify, build
-.\d2d report mychip                  # review what was extracted
+.\d2d build datasheets/mychip.pdf    # read, write, test and build
+.\d2d report mychip                  # check what was found
 ```
 
-The default driver reads the chip ID and data registers. Configure it in
-`drivers/mychip.json`, then rerun `.\d2d build mychip` (no API call):
+The driver reads the chip's ID and data. To change a setting, edit
+`drivers/mychip.json`, then run `.\d2d build mychip` again. This doesn't use
+the API.
 
 ```json
 {"write": "CTRL_REG1", "fields": {"ODR": 5}}
 ```
 
-## Guarantees
+## Why you can trust it
 
-- **Traceable.** Any value whose quote is not found in the PDF is flagged.
-- **Spec-checked.** Unknown registers, read-only writes and out-of-range field values fail the build with a one-line error.
-- **Datasheet errata surfaced.** Extraction flagged real errors in the Bosch and Analog Devices datasheets.
-- **Deterministic.** Identical inputs produce byte-identical RTL. The generated BME280 bitstream matches the hand-written reference.
+- **Every value has proof.** If a quote isn't in the PDF, the value is flagged.
+- **Mistakes stop the build.** A wrong register name or a value that's too big gives a one-line error.
+- **It finds datasheet errors.** It caught real mistakes in the Bosch and Analog Devices datasheets.
+- **Same input, same output.** Every run makes exactly the same code.
 
-## Status
+## What's tested, and what isn't
 
-**Verified in simulation and CI, for all five chips:** exact bus traffic per
-spec, writes confined to writable bits, datasheet bus-speed limits, and
-plausible decoded readings. Every design closes timing above 50 MHz in under
-10% of the device.
+**Tested in simulation, for all 5 chips:** the driver sends the right data,
+only writes bits it's allowed to, and stays within the chip's speed limit. Every
+design runs faster than 50 MHz and uses under 10% of the FPGA.
 
-**Not yet verified on silicon.** The chip models derive from the datasheet, so
-electrical effects it omits (pull-up strength, edge rates, undocumented quirks)
-appear only on hardware. Bring-up guide for iCEBreaker and DE1-SoC:
-[docs/hardware.md](docs/hardware.md).
+**Not tested on a real board yet.** Some problems only show up on real
+hardware. To try it on a board, see [docs/hardware.md](docs/hardware.md).
 
-| Supported | Not yet supported |
+| Works | Doesn't work yet |
 | --- | --- |
-| I2C and SPI (modes 0–3) | Registers wider than 16 bits |
-| 8- and 16-bit registers, either byte order | Status-bit or interrupt polling |
-| Burst reads up to 255 registers | FIFO streaming |
-| Fixed delays; up to 256 steps per driver | Multi-byte SPI commands |
+| I2C and SPI | Registers bigger than 16 bits |
+| 8-bit and 16-bit registers | Waiting for a status bit or interrupt |
+| Reading up to 255 registers at once | FIFO streaming |
+| Delays, up to 256 steps | SPI commands longer than 1 byte |
 
-Unsupported specs are rejected at build time, never built incorrectly.
+If a chip needs something that doesn't work yet, you get an error, not a
+broken driver.
 
-## Development
+## For developers
 
 ```bash
 pytest d2d extract gen host sim    # 109 tests, no API key needed
 ```
 
-| Path | Contents |
+| Folder | What's in it |
 | --- | --- |
-| `extract/` | Datasheet extraction and quote verification |
-| `gen/` | Driver generator: IR to SystemVerilog and C |
-| `rtl/` | I2C, SPI and UART masters; register sequencer; board tops |
-| `sim/` | cocotb testbenches and chip models |
-| `d2d/` | CLI and report |
+| `extract/` | Reads datasheets |
+| `gen/` | Writes the driver code |
+| `rtl/` | I2C, SPI and UART blocks, and the board files |
+| `sim/` | Simulation tests and chip models |
+| `d2d/` | The `d2d` command and report |
