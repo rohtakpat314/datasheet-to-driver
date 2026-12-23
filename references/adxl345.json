@@ -1,0 +1,65 @@
+{
+  "chip": "ADXL345",
+  "verified_against_pdf": false,
+  "note": "Hand-written from the ADXL345 register map (Analog Devices datasheet, Table 19). Reserved 0x01-0x1C not scored. Verify against the PDF before trusting scores.",
+  "bus": {
+    "protocols": ["i2c", "spi"],
+    "i2c_addresses": ["0x1D", "0x53"],
+    "spi_modes": [3],
+    "spi_max_hz": 5000000,
+    "spi_read_bit": 7,
+    "spi_read_is_one": true,
+    "spi_multibyte_bit": 6
+  },
+  "registers": [
+    {"name": "DEVID",          "address": "0x00", "access": "ro", "reset": "0xE5"},
+    {"name": "THRESH_TAP",     "address": "0x1D", "access": "rw", "reset": "0x00"},
+    {"name": "OFSX",           "address": "0x1E", "access": "rw", "reset": "0x00"},
+    {"name": "OFSY",           "address": "0x1F", "access": "rw", "reset": "0x00"},
+    {"name": "OFSZ",           "address": "0x20", "access": "rw", "reset": "0x00"},
+    {"name": "DUR",            "address": "0x21", "access": "rw", "reset": "0x00"},
+    {"name": "Latent",         "address": "0x22", "access": "rw", "reset": "0x00"},
+    {"name": "Window",         "address": "0x23", "access": "rw", "reset": "0x00"},
+    {"name": "THRESH_ACT",     "address": "0x24", "access": "rw", "reset": "0x00"},
+    {"name": "THRESH_INACT",   "address": "0x25", "access": "rw", "reset": "0x00"},
+    {"name": "TIME_INACT",     "address": "0x26", "access": "rw", "reset": "0x00"},
+    {"name": "ACT_INACT_CTL",  "address": "0x27", "access": "rw", "reset": "0x00"},
+    {"name": "THRESH_FF",      "address": "0x28", "access": "rw", "reset": "0x00"},
+    {"name": "TIME_FF",        "address": "0x29", "access": "rw", "reset": "0x00"},
+    {"name": "TAP_AXES",       "address": "0x2A", "access": "rw", "reset": "0x00"},
+    {"name": "ACT_TAP_STATUS", "address": "0x2B", "access": "ro", "reset": "0x00"},
+    {"name": "BW_RATE",        "address": "0x2C", "access": "rw", "reset": "0x0A",
+     "fields": [
+       {"name": "LOW_POWER", "msb": 4, "lsb": 4},
+       {"name": "Rate",      "msb": 3, "lsb": 0}
+     ]},
+    {"name": "POWER_CTL",      "address": "0x2D", "access": "rw", "reset": "0x00",
+     "fields": [
+       {"name": "Link",       "msb": 5, "lsb": 5},
+       {"name": "AUTO_SLEEP", "msb": 4, "lsb": 4},
+       {"name": "Measure",    "msb": 3, "lsb": 3},
+       {"name": "Sleep",      "msb": 2, "lsb": 2},
+       {"name": "Wakeup",     "msb": 1, "lsb": 0}
+     ]},
+    {"name": "INT_ENABLE",     "address": "0x2E", "access": "rw", "reset": "0x00"},
+    {"name": "INT_MAP",        "address": "0x2F", "access": "rw", "reset": "0x00"},
+    {"name": "INT_SOURCE",     "address": "0x30", "access": "ro", "reset": "0x02"},
+    {"name": "DATA_FORMAT",    "address": "0x31", "access": "rw", "reset": "0x00",
+     "fields": [
+       {"name": "SELF_TEST",  "msb": 7, "lsb": 7},
+       {"name": "SPI",        "msb": 6, "lsb": 6},
+       {"name": "INT_INVERT", "msb": 5, "lsb": 5},
+       {"name": "FULL_RES",   "msb": 3, "lsb": 3},
+       {"name": "Justify",    "msb": 2, "lsb": 2},
+       {"name": "Range",      "msb": 1, "lsb": 0}
+     ]},
+    {"name": "DATAX0",         "address": "0x32", "access": "ro", "reset": "0x00"},
+    {"name": "DATAX1",         "address": "0x33", "access": "ro", "reset": "0x00"},
+    {"name": "DATAY0",         "address": "0x34", "access": "ro", "reset": "0x00"},
+    {"name": "DATAY1",         "address": "0x35", "access": "ro", "reset": "0x00"},
+    {"name": "DATAZ0",         "address": "0x36", "access": "ro", "reset": "0x00"},
+    {"name": "DATAZ1",         "address": "0x37", "access": "ro", "reset": "0x00"},
+    {"name": "FIFO_CTL",       "address": "0x38", "access": "rw", "reset": "0x00"},
+    {"name": "FIFO_STATUS",    "address": "0x39", "access": "ro", "reset": "0x00"}
+  ]
+}
