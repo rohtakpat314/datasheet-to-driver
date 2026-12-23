@@ -1,0 +1,1074 @@
+{
+  "chip": "MCP23017",
+  "vendor": "Microchip Technology",
+  "bus": {
+    "protocols": [
+      "i2c"
+    ],
+    "i2c_addresses": [
+      "0x20",
+      "0x21",
+      "0x22",
+      "0x23",
+      "0x24",
+      "0x25",
+      "0x26",
+      "0x27"
+    ],
+    "i2c_max_hz": 1700000,
+    "spi_modes": [],
+    "spi_max_hz": null,
+    "spi_read_bit": null,
+    "spi_read_is_one": null,
+    "spi_multibyte_bit": null,
+    "spi_address_bits": null,
+    "source": {
+      "page": 15,
+      "quote": "S 0 1 0 0 A2 A1 A0 R/W ACK"
+    }
+  },
+  "registers": [
+    {
+      "name": "IODIRA",
+      "address": "0x00",
+      "width": 8,
+      "access": "rw",
+      "reset": "0xFF",
+      "description": "I/O direction register, PORTA (IOCON.BANK=0 address; 0x00 when BANK=1)",
+      "fields": [
+        {
+          "name": "IO<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the direction of data I/O <7:0>. On MCP23017, IO7 must be set to 0 (output).",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pin is configured as an input"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Pin is configured as an output"
+            }
+          ],
+          "source": {
+            "page": 18,
+            "quote": "IO<7:0>: Controls the direction of data I/O <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "IODIRA 00 IO7 IO6 IO5 IO4 IO3 IO2 IO1 IO0 1111 1111"
+      }
+    },
+    {
+      "name": "IODIRB",
+      "address": "0x01",
+      "width": 8,
+      "access": "rw",
+      "reset": "0xFF",
+      "description": "I/O direction register, PORTB (IOCON.BANK=0 address; 0x10 when BANK=1)",
+      "fields": [
+        {
+          "name": "IO<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the direction of data I/O <7:0>. On MCP23017, IO7 must be set to 0 (output).",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pin is configured as an input"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Pin is configured as an output"
+            }
+          ],
+          "source": {
+            "page": 18,
+            "quote": "IO<7:0>: Controls the direction of data I/O <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "IODIRB 01 IO7 IO6 IO5 IO4 IO3 IO2 IO1 IO0 1111 1111"
+      }
+    },
+    {
+      "name": "IPOLA",
+      "address": "0x02",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Input polarity register, PORTA (BANK=1 address 0x01)",
+      "fields": [
+        {
+          "name": "IP<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the polarity inversion of the input pins <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "GPIO register bit reflects the opposite logic state of the input pin"
+            },
+            {
+              "value": "0b0",
+              "meaning": "GPIO register bit reflects the same logic state of the input pin"
+            }
+          ],
+          "source": {
+            "page": 18,
+            "quote": "IP<7:0>: Controls the polarity inversion of the input pins <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "IPOLA 02 IP7 IP6 IP5 IP4 IP3 IP2 IP1 IP0 0000 0000"
+      }
+    },
+    {
+      "name": "IPOLB",
+      "address": "0x03",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Input polarity register, PORTB (BANK=1 address 0x11)",
+      "fields": [
+        {
+          "name": "IP<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the polarity inversion of the input pins <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "GPIO register bit reflects the opposite logic state of the input pin"
+            },
+            {
+              "value": "0b0",
+              "meaning": "GPIO register bit reflects the same logic state of the input pin"
+            }
+          ],
+          "source": {
+            "page": 18,
+            "quote": "IP<7:0>: Controls the polarity inversion of the input pins <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "IPOLB 03 IP7 IP6 IP5 IP4 IP3 IP2 IP1 IP0 0000 0000"
+      }
+    },
+    {
+      "name": "GPINTENA",
+      "address": "0x04",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Interrupt-on-change enable, PORTA (BANK=1 address 0x02)",
+      "fields": [
+        {
+          "name": "GPINT<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "General purpose I/O interrupt-on-change bits <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Enables GPIO input pin for interrupt-on-change event"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Disables GPIO input pin for interrupt-on-change event"
+            }
+          ],
+          "source": {
+            "page": 19,
+            "quote": "GPINT<7:0>: General purpose I/O interrupt-on-change bits <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "GPINTENA 04 GPINT7 GPINT6 GPINT5 GPINT4 GPINT3 GPINT2 GPINT1 GPINT0 0000 0000"
+      }
+    },
+    {
+      "name": "GPINTENB",
+      "address": "0x05",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Interrupt-on-change enable, PORTB (BANK=1 address 0x12)",
+      "fields": [
+        {
+          "name": "GPINT<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "General purpose I/O interrupt-on-change bits <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Enables GPIO input pin for interrupt-on-change event"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Disables GPIO input pin for interrupt-on-change event"
+            }
+          ],
+          "source": {
+            "page": 19,
+            "quote": "GPINT<7:0>: General purpose I/O interrupt-on-change bits <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "GPINTENB 05 GPINT7 GPINT6 GPINT5 GPINT4 GPINT3 GPINT2 GPINT1 GPINT0 0000 0000"
+      }
+    },
+    {
+      "name": "DEFVALA",
+      "address": "0x06",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Default compare value for interrupt-on-change, PORTA (BANK=1 address 0x03)",
+      "fields": [
+        {
+          "name": "DEF<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Sets the compare value for pins configured for interrupt-on-change from defaults; if the pin level is opposite the register bit, an interrupt occurs",
+          "values": [],
+          "source": {
+            "page": 19,
+            "quote": "DEF<7:0>: Sets the compare value for pins configured for interrupt-on-change from defaults <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "DEFVALA 06 DEF7 DEF6 DEF5 DEF4 DEF3 DEF2 DEF1 DEF0 0000 0000"
+      }
+    },
+    {
+      "name": "DEFVALB",
+      "address": "0x07",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Default compare value for interrupt-on-change, PORTB (BANK=1 address 0x13)",
+      "fields": [
+        {
+          "name": "DEF<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Sets the compare value for pins configured for interrupt-on-change from defaults; if the pin level is opposite the register bit, an interrupt occurs",
+          "values": [],
+          "source": {
+            "page": 19,
+            "quote": "DEF<7:0>: Sets the compare value for pins configured for interrupt-on-change from defaults <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "DEFVALB 07 DEF7 DEF6 DEF5 DEF4 DEF3 DEF2 DEF1 DEF0 0000 0000"
+      }
+    },
+    {
+      "name": "INTCONA",
+      "address": "0x08",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Interrupt-on-change control, PORTA (BANK=1 address 0x04)",
+      "fields": [
+        {
+          "name": "IOC<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls how the associated pin value is compared for interrupt-on-change",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pin value is compared against the associated bit in the DEFVAL register"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Pin value is compared against the previous pin value"
+            }
+          ],
+          "source": {
+            "page": 20,
+            "quote": "IOC<7:0>: Controls how the associated pin value is compared for interrupt-on-change <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "INTCONA 08 IOC7 IOC6 IOC5 IOC4 IOC3 IOC2 IOC1 IOC0 0000 0000"
+      }
+    },
+    {
+      "name": "INTCONB",
+      "address": "0x09",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Interrupt-on-change control, PORTB (BANK=1 address 0x14)",
+      "fields": [
+        {
+          "name": "IOC<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls how the associated pin value is compared for interrupt-on-change",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pin value is compared against the associated bit in the DEFVAL register"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Pin value is compared against the previous pin value"
+            }
+          ],
+          "source": {
+            "page": 20,
+            "quote": "IOC<7:0>: Controls how the associated pin value is compared for interrupt-on-change <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "INTCONB 09 IOC7 IOC6 IOC5 IOC4 IOC3 IOC2 IOC1 IOC0 0000 0000"
+      }
+    },
+    {
+      "name": "IOCON",
+      "address": "0x0A",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "I/O expander configuration register (shared between ports; also accessible at 0x0B; BANK=1 addresses 0x05/0x15)",
+      "fields": [
+        {
+          "name": "BANK",
+          "msb": 7,
+          "lsb": 7,
+          "access": "rw",
+          "description": "Controls how the registers are addressed",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "The registers associated with each port are separated into different banks"
+            },
+            {
+              "value": "0b0",
+              "meaning": "The registers are in the same bank (addresses are sequential)"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "BANK: Controls how the registers are addressed"
+          }
+        },
+        {
+          "name": "MIRROR",
+          "msb": 6,
+          "lsb": 6,
+          "access": "rw",
+          "description": "INT Pins Mirror bit",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "The INT pins are internally connected"
+            },
+            {
+              "value": "0b0",
+              "meaning": "The INT pins are not connected. INTA is associated with PORTA and INTB with PORTB"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "MIRROR: INT Pins Mirror bit"
+          }
+        },
+        {
+          "name": "SEQOP",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "Sequential Operation mode bit",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Sequential operation disabled, address pointer does not increment"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Sequential operation enabled, address pointer increments"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "SEQOP: Sequential Operation mode bit"
+          }
+        },
+        {
+          "name": "DISSLW",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "Slew Rate control bit for SDA output",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Slew rate disabled"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Slew rate enabled"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "DISSLW: Slew Rate control bit for SDA output"
+          }
+        },
+        {
+          "name": "HAEN",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "Hardware Address Enable bit (MCP23S17 only); address pins are always enabled on the MCP23017",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Enables the MCP23S17 address pins"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Disables the MCP23S17 address pins"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "HAEN: Hardware Address Enable bit (MCP23S17 only) (Note 1)"
+          }
+        },
+        {
+          "name": "ODR",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "Configures the INT pin as an open-drain output",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Open-drain output (overrides the INTPOL bit)"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Active driver output (INTPOL bit sets the polarity)"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "ODR: Configures the INT pin as an open-drain output"
+          }
+        },
+        {
+          "name": "INTPOL",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "Sets the polarity of the INT output pin",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Active-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Active-low"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "INTPOL: This bit sets the polarity of the INT output pin"
+          }
+        },
+        {
+          "name": "Unimplemented",
+          "msb": 0,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Unimplemented, read as 0",
+          "values": [],
+          "source": {
+            "page": 21,
+            "quote": "bit 0 Unimplemented: Read as"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "IOCON 0A BANK MIRROR SEQOP DISSLW HAEN ODR INTPOL"
+      }
+    },
+    {
+      "name": "IOCON",
+      "address": "0x0B",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Second address of the shared IOCON register (same register as 0x0A)",
+      "fields": [
+        {
+          "name": "BANK",
+          "msb": 7,
+          "lsb": 7,
+          "access": "rw",
+          "description": "Controls how the registers are addressed",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Registers separated into different banks"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Registers in the same bank (addresses sequential)"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "BANK: Controls how the registers are addressed"
+          }
+        },
+        {
+          "name": "MIRROR",
+          "msb": 6,
+          "lsb": 6,
+          "access": "rw",
+          "description": "INT Pins Mirror bit",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "The INT pins are internally connected"
+            },
+            {
+              "value": "0b0",
+              "meaning": "The INT pins are not connected"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "MIRROR: INT Pins Mirror bit"
+          }
+        },
+        {
+          "name": "SEQOP",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "Sequential Operation mode bit",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Sequential operation disabled"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Sequential operation enabled"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "SEQOP: Sequential Operation mode bit"
+          }
+        },
+        {
+          "name": "DISSLW",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "Slew Rate control bit for SDA output",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Slew rate disabled"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Slew rate enabled"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "DISSLW: Slew Rate control bit for SDA output"
+          }
+        },
+        {
+          "name": "HAEN",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "Hardware Address Enable bit (MCP23S17 only)",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Enables the MCP23S17 address pins"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Disables the MCP23S17 address pins"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "HAEN: Hardware Address Enable bit (MCP23S17 only) (Note 1)"
+          }
+        },
+        {
+          "name": "ODR",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "Configures the INT pin as an open-drain output",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Open-drain output (overrides the INTPOL bit)"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Active driver output"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "ODR: Configures the INT pin as an open-drain output"
+          }
+        },
+        {
+          "name": "INTPOL",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "Sets the polarity of the INT output pin",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Active-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Active-low"
+            }
+          ],
+          "source": {
+            "page": 21,
+            "quote": "INTPOL: This bit sets the polarity of the INT output pin"
+          }
+        },
+        {
+          "name": "Unimplemented",
+          "msb": 0,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Unimplemented, read as 0",
+          "values": [],
+          "source": {
+            "page": 21,
+            "quote": "bit 0 Unimplemented: Read as"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "IOCON 0B BANK MIRROR SEQOP DISSLW HAEN ODR INTPOL"
+      }
+    },
+    {
+      "name": "GPPUA",
+      "address": "0x0C",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "GPIO pull-up resistor register, PORTA (BANK=1 address 0x06)",
+      "fields": [
+        {
+          "name": "PU<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the weak pull-up resistors on each pin (when configured as an input)",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pull-up enabled"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Pull-up disabled"
+            }
+          ],
+          "source": {
+            "page": 22,
+            "quote": "PU<7:0> Controls the weak pull-up resistors on each pin (when configured as an input)"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "GPPUA 0C PU7 PU6 PU5 PU4 PU3 PU2 PU1 PU0 0000 0000"
+      }
+    },
+    {
+      "name": "GPPUB",
+      "address": "0x0D",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "GPIO pull-up resistor register, PORTB (BANK=1 address 0x16)",
+      "fields": [
+        {
+          "name": "PU<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Controls the weak pull-up resistors on each pin (when configured as an input)",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pull-up enabled"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Pull-up disabled"
+            }
+          ],
+          "source": {
+            "page": 22,
+            "quote": "PU<7:0> Controls the weak pull-up resistors on each pin (when configured as an input)"
+          }
+        }
+      ],
+      "source": {
+        "page": 17,
+        "quote": "GPPUB 0D PU7 PU6 PU5 PU4 PU3 PU2 PU1 PU0 0000 0000"
+      }
+    },
+    {
+      "name": "INTFA",
+      "address": "0x0E",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "Interrupt flag register, PORTA (read-only; BANK=1 address 0x07)",
+      "fields": [
+        {
+          "name": "INT<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Reflects the interrupt condition on the port; only for pins enabled per GPINTEN",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pin caused interrupt"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Interrupt not pending"
+            }
+          ],
+          "source": {
+            "page": 22,
+            "quote": "INT<7:0>: Reflects the interrupt condition on the port."
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "INTFA 0E INT7 INT6 INT5 INT4 INT3 INT2 INT1 INTO 0000 0000"
+      }
+    },
+    {
+      "name": "INTFB",
+      "address": "0x0F",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "Interrupt flag register, PORTB (read-only; BANK=1 address 0x17)",
+      "fields": [
+        {
+          "name": "INT<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Reflects the interrupt condition on the port; only for pins enabled per GPINTEN",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Pin caused interrupt"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Interrupt not pending"
+            }
+          ],
+          "source": {
+            "page": 22,
+            "quote": "INT<7:0>: Reflects the interrupt condition on the port."
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "INTFB 0F INT7 INT6 INT5 INT4 INT3 INT2 INT1 INTO 0000 0000"
+      }
+    },
+    {
+      "name": "INTCAPA",
+      "address": "0x10",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "Interrupt captured value, PORTA (read-only; BANK=1 address 0x08). Reset per summary table; register definition says R-x.",
+      "fields": [
+        {
+          "name": "ICP<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Reflects the logic level on the port pins at the time of interrupt due to pin change",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Logic-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Logic-low"
+            }
+          ],
+          "source": {
+            "page": 23,
+            "quote": "ICP<7:0>: Reflects the logic level on the port pins at the time of interrupt due to pin change <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "INTCAPA 10 ICP7 ICP6 ICP5 ICP4 ICP3 ICP2 ICP1 ICP0 0000 0000"
+      }
+    },
+    {
+      "name": "INTCAPB",
+      "address": "0x11",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "Interrupt captured value, PORTB (read-only; BANK=1 address 0x18). Reset per summary table; register definition says R-x.",
+      "fields": [
+        {
+          "name": "ICP<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Reflects the logic level on the port pins at the time of interrupt due to pin change",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Logic-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Logic-low"
+            }
+          ],
+          "source": {
+            "page": 23,
+            "quote": "ICP<7:0>: Reflects the logic level on the port pins at the time of interrupt due to pin change <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "INTCAPB 11 ICP7 ICP6 ICP5 ICP4 ICP3 ICP2 ICP1 ICP0 0000 0000"
+      }
+    },
+    {
+      "name": "GPIOA",
+      "address": "0x12",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "General purpose I/O port register, PORTA (BANK=1 address 0x09). Read returns pin levels; write modifies OLATA.",
+      "fields": [
+        {
+          "name": "GP<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Reflects the logic level on the pins <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Logic-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Logic-low"
+            }
+          ],
+          "source": {
+            "page": 23,
+            "quote": "GP<7:0>: Reflects the logic level on the pins <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "GPIOA 12 GP7 GP6 GP5 GP4 GP3 GP2 GP1 GP0 0000 0000"
+      }
+    },
+    {
+      "name": "GPIOB",
+      "address": "0x13",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "General purpose I/O port register, PORTB (BANK=1 address 0x19). Read returns pin levels; write modifies OLATB.",
+      "fields": [
+        {
+          "name": "GP<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Reflects the logic level on the pins <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Logic-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Logic-low"
+            }
+          ],
+          "source": {
+            "page": 23,
+            "quote": "GP<7:0>: Reflects the logic level on the pins <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "GPIOB 13 GP7 GP6 GP5 GP4 GP3 GP2 GP1 GP0 0000 0000"
+      }
+    },
+    {
+      "name": "OLATA",
+      "address": "0x14",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Output latch register, PORTA (BANK=1 address 0x0A)",
+      "fields": [
+        {
+          "name": "OL<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Reflects the logic level on the output latch <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Logic-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Logic-low"
+            }
+          ],
+          "source": {
+            "page": 24,
+            "quote": "OL<7:0>: Reflects the logic level on the output latch <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "OLATA 14 OL7 OL6 OL5 OL4 OL3 OL2 OL1 OL0 0000 0000"
+      }
+    },
+    {
+      "name": "OLATB",
+      "address": "0x15",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "Output latch register, PORTB (BANK=1 address 0x1A)",
+      "fields": [
+        {
+          "name": "OL<7:0>",
+          "msb": 7,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Reflects the logic level on the output latch <7:0>",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Logic-high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Logic-low"
+            }
+          ],
+          "source": {
+            "page": 24,
+            "quote": "OL<7:0>: Reflects the logic level on the output latch <7:0>"
+          }
+        }
+      ],
+      "source": {
+        "page": 18,
+        "quote": "OLATB 15 OL7 OL6 OL5 OL4 OL3 OL2 OL1 OL0 0000 0000"
+      }
+    }
+  ],
+  "notes": [
+    "Addresses given use the power-on default mapping IOCON.BANK = 0 (Table 3-5). With BANK = 1, PORTA registers map to 0x00-0x0A and PORTB registers to 0x10-0x1A (Table 3-4); the BANK=1 address is noted in each register description.",
+    "The individual register definitions (Registers 3-1 to 3-10) list BANK=1 PORTA addresses (e.g. 'IOCON ... (ADDR 0x05)'), which differ from the BANK=0 addresses used here.",
+    "IOCON is a single register shared between ports but appears at two addresses (0x0A and 0x0B with BANK=0; 0x05 and 0x15 with BANK=1); it is listed twice here.",
+    "Section 3.2 says 22 individual registers (11 pairs) while Section 3.5 says 21 registers (IOCON counted once).",
+    "INTCAP: summary tables give POR/RST value 0000 0000, but Register 3-8 shows R-x (unknown). Table value 0x00 used.",
+    "Summary tables label INTF bit 0 as 'INTO'; the register definition uses 'INT0'.",
+    "On MCP23017, GPA7 and GPB7 are output only; the datasheet notes IO7 must be set to '0' (output) via I2C, despite the IODIR reset value of 0xFF.",
+    "GPIO reset value from table is 0x00, but reads return the actual pin levels.",
+    "I2C 7-bit address is 0b0100 A2 A1 A0 (0x20-0x27). Max clock 1.7 MHz requires VDD 4.5-5.5V; 400 kHz at 2.7-5.5V; 100 kHz at 1.8-5.5V.",
+    "HAEN only affects the SPI variant MCP23S17; address pins are always enabled on MCP23017. SPI fields are left null because MCP23017 is I2C-only; the MCP23S17 uses a control byte 0100 A2 A1 A0 R/W (R/W=1 read) followed by an 8-bit register address, SPI modes 0,0 and 1,1, max 10 MHz.",
+    "Section 3.6.4 refers to an 'IOINTEN register', apparently meaning GPINTEN.",
+    "Section 3.5.7 states pull-ups are 100 kOhm, while DC characteristics specify pull-up current 40-115 uA at VDD=5V."
+  ]
+}

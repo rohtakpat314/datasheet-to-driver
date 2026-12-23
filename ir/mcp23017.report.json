@@ -1,0 +1,478 @@
+{
+  "pdf": "mcp23017.pdf",
+  "pages_sent": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    39,
+    40
+  ],
+  "model": "claude-opus-5-5",
+  "request_id": null,
+  "seconds": 91.3,
+  "usage": {
+    "input_tokens": 93495,
+    "output_tokens": 12839
+  },
+  "quotes": {
+    "exact": 59,
+    "moved": 0,
+    "partial": 0,
+    "missing": 0
+  },
+  "quote_checks": [
+    {
+      "path": "bus",
+      "quote": "S 0 1 0 0 A2 A1 A0 R/W ACK",
+      "claimed_page": 15,
+      "found_page": 15,
+      "status": "exact"
+    },
+    {
+      "path": "IODIRA",
+      "quote": "IODIRA 00 IO7 IO6 IO5 IO4 IO3 IO2 IO1 IO0 1111 1111",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "IODIRA.IO<7:0>",
+      "quote": "IO<7:0>: Controls the direction of data I/O <7:0>",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "IODIRB",
+      "quote": "IODIRB 01 IO7 IO6 IO5 IO4 IO3 IO2 IO1 IO0 1111 1111",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "IODIRB.IO<7:0>",
+      "quote": "IO<7:0>: Controls the direction of data I/O <7:0>",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "IPOLA",
+      "quote": "IPOLA 02 IP7 IP6 IP5 IP4 IP3 IP2 IP1 IP0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "IPOLA.IP<7:0>",
+      "quote": "IP<7:0>: Controls the polarity inversion of the input pins <7:0>",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "IPOLB",
+      "quote": "IPOLB 03 IP7 IP6 IP5 IP4 IP3 IP2 IP1 IP0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "IPOLB.IP<7:0>",
+      "quote": "IP<7:0>: Controls the polarity inversion of the input pins <7:0>",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "GPINTENA",
+      "quote": "GPINTENA 04 GPINT7 GPINT6 GPINT5 GPINT4 GPINT3 GPINT2 GPINT1 GPINT0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "GPINTENA.GPINT<7:0>",
+      "quote": "GPINT<7:0>: General purpose I/O interrupt-on-change bits <7:0>",
+      "claimed_page": 19,
+      "found_page": 19,
+      "status": "exact"
+    },
+    {
+      "path": "GPINTENB",
+      "quote": "GPINTENB 05 GPINT7 GPINT6 GPINT5 GPINT4 GPINT3 GPINT2 GPINT1 GPINT0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "GPINTENB.GPINT<7:0>",
+      "quote": "GPINT<7:0>: General purpose I/O interrupt-on-change bits <7:0>",
+      "claimed_page": 19,
+      "found_page": 19,
+      "status": "exact"
+    },
+    {
+      "path": "DEFVALA",
+      "quote": "DEFVALA 06 DEF7 DEF6 DEF5 DEF4 DEF3 DEF2 DEF1 DEF0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "DEFVALA.DEF<7:0>",
+      "quote": "DEF<7:0>: Sets the compare value for pins configured for interrupt-on-change from defaults <7:0>",
+      "claimed_page": 19,
+      "found_page": 19,
+      "status": "exact"
+    },
+    {
+      "path": "DEFVALB",
+      "quote": "DEFVALB 07 DEF7 DEF6 DEF5 DEF4 DEF3 DEF2 DEF1 DEF0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "DEFVALB.DEF<7:0>",
+      "quote": "DEF<7:0>: Sets the compare value for pins configured for interrupt-on-change from defaults <7:0>",
+      "claimed_page": 19,
+      "found_page": 19,
+      "status": "exact"
+    },
+    {
+      "path": "INTCONA",
+      "quote": "INTCONA 08 IOC7 IOC6 IOC5 IOC4 IOC3 IOC2 IOC1 IOC0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "INTCONA.IOC<7:0>",
+      "quote": "IOC<7:0>: Controls how the associated pin value is compared for interrupt-on-change <7:0>",
+      "claimed_page": 20,
+      "found_page": 20,
+      "status": "exact"
+    },
+    {
+      "path": "INTCONB",
+      "quote": "INTCONB 09 IOC7 IOC6 IOC5 IOC4 IOC3 IOC2 IOC1 IOC0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "INTCONB.IOC<7:0>",
+      "quote": "IOC<7:0>: Controls how the associated pin value is compared for interrupt-on-change <7:0>",
+      "claimed_page": 20,
+      "found_page": 20,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON",
+      "quote": "IOCON 0A BANK MIRROR SEQOP DISSLW HAEN ODR INTPOL",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.BANK",
+      "quote": "BANK: Controls how the registers are addressed",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.MIRROR",
+      "quote": "MIRROR: INT Pins Mirror bit",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.SEQOP",
+      "quote": "SEQOP: Sequential Operation mode bit",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.DISSLW",
+      "quote": "DISSLW: Slew Rate control bit for SDA output",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.HAEN",
+      "quote": "HAEN: Hardware Address Enable bit (MCP23S17 only) (Note 1)",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.ODR",
+      "quote": "ODR: Configures the INT pin as an open-drain output",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.INTPOL",
+      "quote": "INTPOL: This bit sets the polarity of the INT output pin",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.Unimplemented",
+      "quote": "bit 0 Unimplemented: Read as",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON",
+      "quote": "IOCON 0B BANK MIRROR SEQOP DISSLW HAEN ODR INTPOL",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.BANK",
+      "quote": "BANK: Controls how the registers are addressed",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.MIRROR",
+      "quote": "MIRROR: INT Pins Mirror bit",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.SEQOP",
+      "quote": "SEQOP: Sequential Operation mode bit",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.DISSLW",
+      "quote": "DISSLW: Slew Rate control bit for SDA output",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.HAEN",
+      "quote": "HAEN: Hardware Address Enable bit (MCP23S17 only) (Note 1)",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.ODR",
+      "quote": "ODR: Configures the INT pin as an open-drain output",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.INTPOL",
+      "quote": "INTPOL: This bit sets the polarity of the INT output pin",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "IOCON.Unimplemented",
+      "quote": "bit 0 Unimplemented: Read as",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "GPPUA",
+      "quote": "GPPUA 0C PU7 PU6 PU5 PU4 PU3 PU2 PU1 PU0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "GPPUA.PU<7:0>",
+      "quote": "PU<7:0> Controls the weak pull-up resistors on each pin (when configured as an input)",
+      "claimed_page": 22,
+      "found_page": 22,
+      "status": "exact"
+    },
+    {
+      "path": "GPPUB",
+      "quote": "GPPUB 0D PU7 PU6 PU5 PU4 PU3 PU2 PU1 PU0 0000 0000",
+      "claimed_page": 17,
+      "found_page": 17,
+      "status": "exact"
+    },
+    {
+      "path": "GPPUB.PU<7:0>",
+      "quote": "PU<7:0> Controls the weak pull-up resistors on each pin (when configured as an input)",
+      "claimed_page": 22,
+      "found_page": 22,
+      "status": "exact"
+    },
+    {
+      "path": "INTFA",
+      "quote": "INTFA 0E INT7 INT6 INT5 INT4 INT3 INT2 INT1 INTO 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "INTFA.INT<7:0>",
+      "quote": "INT<7:0>: Reflects the interrupt condition on the port.",
+      "claimed_page": 22,
+      "found_page": 22,
+      "status": "exact"
+    },
+    {
+      "path": "INTFB",
+      "quote": "INTFB 0F INT7 INT6 INT5 INT4 INT3 INT2 INT1 INTO 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "INTFB.INT<7:0>",
+      "quote": "INT<7:0>: Reflects the interrupt condition on the port.",
+      "claimed_page": 22,
+      "found_page": 22,
+      "status": "exact"
+    },
+    {
+      "path": "INTCAPA",
+      "quote": "INTCAPA 10 ICP7 ICP6 ICP5 ICP4 ICP3 ICP2 ICP1 ICP0 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "INTCAPA.ICP<7:0>",
+      "quote": "ICP<7:0>: Reflects the logic level on the port pins at the time of interrupt due to pin change <7:0>",
+      "claimed_page": 23,
+      "found_page": 23,
+      "status": "exact"
+    },
+    {
+      "path": "INTCAPB",
+      "quote": "INTCAPB 11 ICP7 ICP6 ICP5 ICP4 ICP3 ICP2 ICP1 ICP0 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "INTCAPB.ICP<7:0>",
+      "quote": "ICP<7:0>: Reflects the logic level on the port pins at the time of interrupt due to pin change <7:0>",
+      "claimed_page": 23,
+      "found_page": 23,
+      "status": "exact"
+    },
+    {
+      "path": "GPIOA",
+      "quote": "GPIOA 12 GP7 GP6 GP5 GP4 GP3 GP2 GP1 GP0 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "GPIOA.GP<7:0>",
+      "quote": "GP<7:0>: Reflects the logic level on the pins <7:0>",
+      "claimed_page": 23,
+      "found_page": 23,
+      "status": "exact"
+    },
+    {
+      "path": "GPIOB",
+      "quote": "GPIOB 13 GP7 GP6 GP5 GP4 GP3 GP2 GP1 GP0 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "GPIOB.GP<7:0>",
+      "quote": "GP<7:0>: Reflects the logic level on the pins <7:0>",
+      "claimed_page": 23,
+      "found_page": 23,
+      "status": "exact"
+    },
+    {
+      "path": "OLATA",
+      "quote": "OLATA 14 OL7 OL6 OL5 OL4 OL3 OL2 OL1 OL0 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "OLATA.OL<7:0>",
+      "quote": "OL<7:0>: Reflects the logic level on the output latch <7:0>",
+      "claimed_page": 24,
+      "found_page": 24,
+      "status": "exact"
+    },
+    {
+      "path": "OLATB",
+      "quote": "OLATB 15 OL7 OL6 OL5 OL4 OL3 OL2 OL1 OL0 0000 0000",
+      "claimed_page": 18,
+      "found_page": 18,
+      "status": "exact"
+    },
+    {
+      "path": "OLATB.OL<7:0>",
+      "quote": "OL<7:0>: Reflects the logic level on the output latch <7:0>",
+      "claimed_page": 24,
+      "found_page": 24,
+      "status": "exact"
+    }
+  ],
+  "rule_problems": [],
+  "score": {
+    "correct": 98,
+    "total": 98,
+    "accuracy": 1.0,
+    "mismatches": [],
+    "extra_registers": []
+  }
+}
