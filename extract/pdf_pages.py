@@ -25,6 +25,13 @@ KEYWORDS = {
 HEX_ADDR = re.compile(r"\b0x[0-9A-Fa-f]{2}\b|\b[0-9A-F]{2}h\b")
 # Register description headings and field tables, e.g. "Register 0xF4", "osrs_t[2:0]", "Bit 7, 6, 5"
 REG_HEADING = re.compile(r"register\s+0x[0-9a-f]{2}", re.IGNORECASE)
+# Vendor-style headings: "CTRL_REG1 (20h)", "IODIR (0x00)", "TEMP_RESULT (00h)"
+NAMED_REG_HEADING = re.compile(r"\b[A-Z][A-Z0-9_]{2,}\s*\((?:0x)?[0-9A-Fa-f]{2}h?\)")
+# Pages that never hold register content
+SKIP_HEADINGS = ("package information", "packing information", "tape and reel", "revision history",
+                 "important notice", "ordering information", "mechanical data", "land pattern",
+                 "packaging information", "layout recommendation")
+FULL_DOC_PAGES = 60
 BIT_RANGE = re.compile(r"\w\[\d+:\d+\]|\bbits?\s+\d+\s*[,:-]", re.IGNORECASE)
 
 
@@ -46,14 +53,31 @@ def score_page(text: str) -> float:
     score += 0.5 * len(HEX_ADDR.findall(text))
     score += 3 * len(REG_HEADING.findall(text))
     score += 1 * len(BIT_RANGE.findall(text))
+    score += 3 * len(NAMED_REG_HEADING.findall(text))
     return score
 
 
-def candidate_pages(pages: list[Page], max_pages: int = 30, min_score: float = 8.0) -> list[int]:
-    """Page numbers to send, in order: high-scoring pages plus one neighbour each
-    side, since register tables often continue onto the next page."""
+def is_skippable(text: str) -> bool:
+    """A page about packaging, ordering or legal text, with no register content."""
+    head = " ".join(text.split())[:400].lower()
+    return any(h in head for h in SKIP_HEADINGS) and not HEX_ADDR.search(text)
+
+
+def candidate_pages(pages: list[Page], max_pages: int = 30, min_score: float = 8.0,
+                    full_doc_pages: int = FULL_DOC_PAGES) -> list[int]:
+    """Page numbers to send, in order.
+
+    Datasheets up to `full_doc_pages` long are sent whole, minus packaging,
+    ordering and legal pages: keyword scoring misses vendor-specific register
+    headings (it skipped every LIS3DH register description), and a missed page
+    costs far more than the tokens saved. Longer datasheets send high-scoring
+    pages plus one neighbour each side, since register tables often continue
+    onto the next page.
+    """
     for p in pages:
         p.score = score_page(p.text)
+    if len(pages) <= full_doc_pages:
+        return [p.number for p in pages if not is_skippable(p.text)]
     ranked = sorted((p for p in pages if p.score >= min_score), key=lambda p: -p.score)
     chosen: set[int] = set()
     for p in ranked:
