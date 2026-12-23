@@ -19,6 +19,12 @@ positions:
 | Generated driver in simulation against an IR-built chip model | all bus traffic as specified, no illegal writes, decodes 25.08 C |
 | iCE40UP5K bitstream from the generated driver | bit-identical to the hand-written build (400 LCs, 50.8 MHz, PR-3 pass) |
 
+SPI (ADXL345, generated from the hand-written reference map until its
+datasheet is extracted): the generator derives SPI mode 3 and the 0x80 / 0x3F
+command layout from the IR, the generated driver passes simulation with the
+datasheet's 5 MHz SCLK limit enforced, and decodes x/y/z in g. Its bitstream
+uses 306 LCs (5.8%) at 54.0 MHz (PR-3 pass).
+
 ```
 datasheets/bme280.pdf --(python -m extract)--> ir/bme280.json
 drivers/bme280.json + ir/bme280.json --(python -m gen)--> generated/bme280/{bme280_program.sv, bme280_regs.h}
@@ -116,13 +122,24 @@ doesn't fit its field is an error.
 | Driver spec and compiler to sequencer ops | `gen/driver.py` |
 | Program ROM generator (SystemVerilog) | `gen/sv_program.py` |
 | C header generator | `gen/c_header.py` |
-| Chip model built from the IR (flags illegal writes) | `sim/ir_chip_model.py` |
+| SPI mode, command-byte flags and `<chip>_system` wrapper from the IR | `gen/spi_bus.py` |
+| Chip models built from the IR, I2C and SPI (flag illegal writes, SPI bus limits) | `sim/ir_chip_model.py` |
 | Spec-driven system test for any generated driver | `sim/test_generated.py` |
+| SPI board top and pins | `rtl/boards/icebreaker/top_icebreaker_spi.sv`, `constraints/icebreaker_spi.pcf` |
 
 ```powershell
-.\.venv\Scripts\python.exe -m gen drivers\bme280.json
+.\.venv\Scripts\python.exe -m gen drivers\bme280.json drivers\adxl345.json
 .\.venv\Scripts\python.exe scripts\build_icebreaker.py --generated bme280
+.\.venv\Scripts\python.exe scripts\build_icebreaker.py --generated adxl345
 ```
+
+SPI wiring (PMOD1A, standard SPI PMOD order): P1A1 = CS, P1A2 = MOSI (SDA/SDI),
+P1A3 = MISO (SDO), P1A4 = SCLK, plus 3V3 and GND. Pin numbers are from memory
+of the board; check them against the official iCEBreaker PCF first.
+
+`ir/adxl345.json` is a stand-in built from `references/adxl345.json`
+(`python -m extract.reference`); every quote in it says so. Replace it with a
+real extraction once `datasheets/adxl345.pdf` is in place.
 
 The checked-in `generated/` files are tested to match a fresh generation, so
 they can't drift from the IR.
