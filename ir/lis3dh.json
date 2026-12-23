@@ -683,19 +683,19 @@
           "values": [
             {
               "value": "0b00",
-              "meaning": "±2 g"
+              "meaning": "Â±2 g"
             },
             {
               "value": "0b01",
-              "meaning": "±4 g"
+              "meaning": "Â±4 g"
             },
             {
               "value": "0b10",
-              "meaning": "±8 g"
+              "meaning": "Â±8 g"
             },
             {
               "value": "0b11",
-              "meaning": "±16 g"
+              "meaning": "Â±16 g"
             }
           ],
           "source": {
@@ -1512,7 +1512,7 @@
           "msb": 6,
           "lsb": 0,
           "access": "rw",
-          "description": "Interrupt 1 threshold. 1 LSb = 16 mg @ ±2 g, 32 mg @ ±4 g, 62 mg @ ±8 g, 186 mg @ ±16 g.",
+          "description": "Interrupt 1 threshold. 1 LSb = 16 mg @ Â±2 g, 32 mg @ Â±4 g, 62 mg @ Â±8 g, 186 mg @ Â±16 g.",
           "values": [],
           "source": {
             "page": 43,
@@ -1772,7 +1772,7 @@
           "msb": 6,
           "lsb": 0,
           "access": "rw",
-          "description": "Interrupt 2 threshold. 1 LSb = 16 mg @ ±2 g, 32 mg @ ±4 g, 62 mg @ ±8 g, 186 mg @ ±16 g.",
+          "description": "Interrupt 2 threshold. 1 LSb = 16 mg @ Â±2 g, 32 mg @ Â±4 g, 62 mg @ Â±8 g, 186 mg @ Â±16 g.",
           "values": [],
           "source": {
             "page": 45,
@@ -2124,7 +2124,7 @@
           "msb": 6,
           "lsb": 0,
           "access": "rw",
-          "description": "Activation threshold in low-power mode. 1 LSb = 16 mg @ ±2 g, 32 mg @ ±4 g, 62 mg @ ±8 g, 186 mg @ ±16 g.",
+          "description": "Activation threshold in low-power mode. 1 LSb = 16 mg @ Â±2 g, 32 mg @ Â±4 g, 62 mg @ Â±8 g, 186 mg @ Â±16 g.",
           "values": [],
           "source": {
             "page": 48,
@@ -2176,7 +2176,7 @@
     "FIFO_CTRL_REG tables are mis-titled 'REFERENCE register' (Tables 48/49) and the FIFO mode table column is mis-labelled 'Self test mode'.",
     "CLICK_CFG bit names are lowercase in the register table (zd, zs, yd, ys, xd, xs) and uppercase in the description table; uppercase used here.",
     "CLICK_THS description table is mis-titled 'CLICK_SRC description' (Table 76).",
-    "INT1_DURATION text says D[6:0] sets the duration of the 'Interrupt 2 event' — apparently a copy error; it applies to interrupt 1.",
+    "INT1_DURATION text says D[6:0] sets the duration of the 'Interrupt 2 event' â€” apparently a copy error; it applies to interrupt 1.",
     "CLICK_SRC DCLICK/SCLICK are described as 'enable' bits although the register is read-only; they likely indicate detection status.",
     "TIME_WINDOW description gives no default value; reset 0x00 taken from Table 21.",
     "Page 12 refers to 'Table 25' for ODR configuration, but ODR is in Table 31 (CTRL_REG1).",

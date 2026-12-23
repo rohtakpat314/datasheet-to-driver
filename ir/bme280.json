@@ -32,11 +32,11 @@
       "width": 8,
       "access": "ro",
       "reset": null,
-      "description": "Calibration (trimming) data block 0x88…0xA1, factory-programmed NVM. Holds dig_T1..dig_T3, dig_P1..dig_P9 (16-bit little-endian words 0x88-0x9F) and dig_H1 (0xA1). Represented as a single entry for the whole range.",
+      "description": "Calibration (trimming) data block 0x88â€¦0xA1, factory-programmed NVM. Holds dig_T1..dig_T3, dig_P1..dig_P9 (16-bit little-endian words 0x88-0x9F) and dig_H1 (0xA1). Represented as a single entry for the whole range.",
       "fields": [],
       "source": {
         "page": 27,
-        "quote": "calib00..calib25 0x88…0xA1 individual"
+        "quote": "calib00..calib25 0x88â€¦0xA1 individual"
       }
     },
     {
@@ -102,11 +102,11 @@
       "width": 8,
       "access": "ro",
       "reset": null,
-      "description": "Calibration (trimming) data block 0xE1…0xF0 per memory map, factory-programmed NVM. Holds dig_H2 (0xE1/0xE2), dig_H3 (0xE3), dig_H4 (0xE4/0xE5[3:0]), dig_H5 (0xE5[7:4]/0xE6), dig_H6 (0xE7). Represented as a single entry for the whole range.",
+      "description": "Calibration (trimming) data block 0xE1â€¦0xF0 per memory map, factory-programmed NVM. Holds dig_H2 (0xE1/0xE2), dig_H3 (0xE3), dig_H4 (0xE4/0xE5[3:0]), dig_H5 (0xE5[7:4]/0xE6), dig_H6 (0xE7). Represented as a single entry for the whole range.",
       "fields": [],
       "source": {
         "page": 27,
-        "quote": "calib26..calib41 0xE1…0xF0 individual"
+        "quote": "calib26..calib41 0xE1â€¦0xF0 individual"
       }
     },
     {
@@ -674,8 +674,8 @@
     }
   ],
   "notes": [
-    "Calibration data are given as ranges (calib00..calib25 at 0x88…0xA1 and calib26..calib41 at 0xE1…0xF0); each is represented by one entry at its first address. Individual compensation words dig_T1..dig_H6 are mapped in Table 16 (page 24).",
-    "Range conflict: Table 18 lists calib26..calib41 at 0xE1…0xF0, while section 4.2.2 text says calibration is stored at 0x88…0xA1 and 0xE1…0xE7. Table 16 only uses 0xE1-0xE7 for dig_H2..dig_H6. Register-table range used.",
+    "Calibration data are given as ranges (calib00..calib25 at 0x88â€¦0xA1 and calib26..calib41 at 0xE1â€¦0xF0); each is represented by one entry at its first address. Individual compensation words dig_T1..dig_H6 are mapped in Table 16 (page 24).",
+    "Range conflict: Table 18 lists calib26..calib41 at 0xE1â€¦0xF0, while section 4.2.2 text says calibration is stored at 0x88â€¦0xA1 and 0xE1â€¦0xE7. Table 16 only uses 0xE1-0xE7 for dig_H2..dig_H6. Register-table range used.",
     "Table 31 names the 0xFE field 'temp_lsb[7:0]', but the memory map (Table 18) names it hum_lsb<7:0>; hum_lsb is used. Section 5.4.9 text also wrongly describes the 'hum' register as containing raw temperature ut[19:0] (copy-paste error).",
     "Tables 29/30 name the xlsb fields press_xlsb[3:0] / temp_xlsb[3:0] (data bits up[3:0]/ut[3:0]), but they physically occupy register bits 7:4 (memory map: press_xlsb<7:4>, temp_xlsb<7:4>); bits 3:0 read as 0. msb/lsb given as register bit positions 7:4.",
     "Table 29 says press_xlsb 'Contents depend on temperature resolution' and Table 30 says temp_xlsb 'Contents depend on pressure resolution'; these appear swapped relative to section 3.4.",

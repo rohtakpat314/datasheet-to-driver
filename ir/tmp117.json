@@ -30,7 +30,7 @@
       "width": 16,
       "access": "ro",
       "reset": "0x8000",
-      "description": "Temperature result register. 16-bit two's complement, 1 LSB = 7.8125 m°C. Reads -256 °C (8000h) after reset until the first conversion, including averaging, completes.",
+      "description": "Temperature result register. 16-bit two's complement, 1 LSB = 7.8125 mÂ°C. Reads -256 Â°C (8000h) after reset until the first conversion, including averaging, completes.",
       "fields": [
         {
           "name": "T[15:0]",
@@ -285,7 +285,7 @@
           }
         },
         {
-          "name": "—",
+          "name": "â€”",
           "msb": 0,
           "lsb": 0,
           "access": "ro",
@@ -293,7 +293,7 @@
           "values": [],
           "source": {
             "page": 28,
-            "quote": "0 — R 0 Not used"
+            "quote": "0 â€” R 0 Not used"
           }
         }
       ],
@@ -308,7 +308,7 @@
       "width": 16,
       "access": "rw",
       "reset": "0x6000",
-      "description": "Temperature high limit register. Two's complement, 1 LSB = 7.8125 m°C. Loaded from EEPROM at power-up/general-call reset; factory default 6000h.",
+      "description": "Temperature high limit register. Two's complement, 1 LSB = 7.8125 mÂ°C. Loaded from EEPROM at power-up/general-call reset; factory default 6000h.",
       "fields": [
         {
           "name": "H[15:0]",
@@ -334,7 +334,7 @@
       "width": 16,
       "access": "rw",
       "reset": "0x8000",
-      "description": "Temperature low limit register. Two's complement, 1 LSB = 7.8125 m°C. Loaded from EEPROM at power-up/reset; factory default 8000h.",
+      "description": "Temperature low limit register. Two's complement, 1 LSB = 7.8125 mÂ°C. Loaded from EEPROM at power-up/reset; factory default 8000h.",
       "fields": [
         {
           "name": "L[15:0]",
@@ -405,7 +405,7 @@
           }
         },
         {
-          "name": "—",
+          "name": "â€”",
           "msb": 13,
           "lsb": 0,
           "access": "ro",
@@ -413,7 +413,7 @@
           "values": [],
           "source": {
             "page": 30,
-            "quote": "13:0 — R 0 Not used"
+            "quote": "13:0 â€” R 0 Not used"
           }
         }
       ],
@@ -480,7 +480,7 @@
       "width": 16,
       "access": "rw",
       "reset": "0x0000",
-      "description": "User-defined temperature offset added to the temperature result after linearization. Same format as temperature register (two's complement, 7.8125 m°C/LSB). Stored in EEPROM.",
+      "description": "User-defined temperature offset added to the temperature result after linearization. Same format as temperature register (two's complement, 7.8125 mÂ°C/LSB). Stored in EEPROM.",
       "fields": [
         {
           "name": "D[15:0]",
@@ -579,7 +579,7 @@
     "HIGH_Alert/LOW_Alert are cleared by reading the configuration register in alert mode (read-to-clear behavior); Data_Ready is cleared by reading the temperature or configuration register. Modeled as ro.",
     "MOD1 cannot be stored in EEPROM; one-shot mode cannot be the startup mode.",
     "Device_ID: Rev[3:0] bits shown as R-x in figure while table gives reset 0h; register reset 0117h per register map.",
-    "Body text states shutdown current 250 nA typical (section 7.4.2) while specs give 0.15 µA typical; not register-related.",
+    "Body text states shutdown current 250 nA typical (section 7.4.2) while specs give 0.15 ÂµA typical; not register-related.",
     "General-call reset: address 0000 000 followed by second byte 0000 0110 resets registers to power-up values. SMBus alert response address 0001 100 is supported. Bus timeout 35 ms typical."
   ]
 }

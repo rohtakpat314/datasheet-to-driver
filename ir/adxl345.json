@@ -1159,19 +1159,19 @@
           "values": [
             {
               "value": "0b00",
-              "meaning": "±2 g"
+              "meaning": "Â±2 g"
             },
             {
               "value": "0b01",
-              "meaning": "±4 g"
+              "meaning": "Â±4 g"
             },
             {
               "value": "0b10",
-              "meaning": "±8 g"
+              "meaning": "Â±8 g"
             },
             {
               "value": "0b11",
-              "meaning": "±16 g"
+              "meaning": "Â±16 g"
             }
           ],
           "source": {
@@ -1385,7 +1385,7 @@
     "SPI: CPOL=1, CPHA=1 (mode 3), max 5 MHz. Command byte layout taken from Figures 37-39: R/W bit first (bit 7, read=1 per R/W-bar notation and 'R'/'W-bar' labels), MB (multi-byte) bit next (bit 6), then address A5..A0 (6 bits). 3-wire vs 4-wire selected by DATA_FORMAT SPI bit.",
     "INT_SOURCE reset value 0x02 (Watermark set) is consistent with the statement that a samples value of 0 immediately sets the watermark bit.",
     "Page 31 refers to 'OFSX, OFSY, and OFXZ registers'; 'OFXZ' is a typo for OFSZ (0x20).",
-    "Data registers: DATAx0 is LSB, DATAx1 is MSB; format controlled by DATA_FORMAT. At 3200/1600 Hz ODR in full-resolution or ±2 g 10-bit mode the LSB is always 0.",
+    "Data registers: DATAx0 is LSB, DATAx1 is MSB; format controlled by DATA_FORMAT. At 3200/1600 Hz ODR in full-resolution or Â±2 g 10-bit mode the LSB is always 0.",
     "Low power mode (LOW_POWER=1) is only recommended for rate codes 0x7 to 0xC (12.5 Hz to 400 Hz) per Table 8."
   ]
 }
