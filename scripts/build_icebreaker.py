@@ -1,0 +1,93 @@
+"""Synthesize, place and route, and pack the iCEBreaker bitstream.
+
+    python scripts/build_icebreaker.py
+
+Uses the YoWASP builds of Yosys and nextpnr installed in the venv (pip), so no
+system toolchain is needed. Output: build/icebreaker/top_icebreaker.bin plus a
+utilization and timing summary checked against the PDR targets (PR-3).
+"""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RTL = ROOT / "rtl"
+OUT = ROOT / "build" / "icebreaker"
+BIN_DIR = Path(sys.executable).parent  # venv Scripts/ or bin/
+
+SOURCES = [
+    RTL / "i2c" / "i2c_byte_engine.sv",
+    RTL / "i2c" / "i2c_reg_master.sv",
+    RTL / "uart" / "uart_tx.sv",
+    RTL / "core" / "reg_sequencer.sv",
+    RTL / "programs" / "bme280_program.sv",
+    RTL / "core" / "sensor_system.sv",
+    RTL / "boards" / "icebreaker" / "top_icebreaker.sv",
+]
+TOP = "top_icebreaker"
+PCF = ROOT / "constraints" / "icebreaker.pcf"
+
+# PDR PR-3: generated controller meets 50 MHz and uses under 15% of LUTs.
+TARGET_FMAX_MHZ = 50.0
+TARGET_LUT_PCT = 15.0
+
+
+def tool(name: str) -> str:
+    exe = BIN_DIR / (f"yowasp-{name}.exe" if sys.platform == "win32" else f"yowasp-{name}")
+    if not exe.exists():
+        sys.exit(f"{exe} not found: run  pip install -r requirements.txt")
+    return str(exe)
+
+
+def run(step: str, cmd: list[str], log: Path) -> None:
+    print(f"[{step}] ...", flush=True)
+    with log.open("w") as f:
+        result = subprocess.run(cmd, stdout=f, stderr=subprocess.STDOUT, cwd=OUT)
+    if result.returncode != 0:
+        print(log.read_text()[-3000:])
+        sys.exit(f"[{step}] failed (exit {result.returncode}); full log: {log}")
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    json_out = OUT / f"{TOP}.json"
+    asc = OUT / f"{TOP}.asc"
+    bin_out = OUT / f"{TOP}.bin"
+    report = OUT / "nextpnr_report.json"
+
+    # The WebAssembly tools only see files under their working directory.
+    pcf = OUT / PCF.name
+    pcf.write_text(PCF.read_text())
+
+    files = " ".join(f'"{p.as_posix()}"' for p in SOURCES)
+    run("yosys", [tool("yosys"), "-p",
+                  f"read_verilog -sv {files}; synth_ice40 -top {TOP} -json {json_out.name}"],
+        OUT / "yosys.log")
+    run("nextpnr", [tool("nextpnr-ice40"), "--up5k", "--package", "sg48",
+                    "--json", json_out.name, "--pcf", pcf.name, "--asc", asc.name,
+                    "--freq", "12", "--report", report.name, "--seed", "1"],
+        OUT / "nextpnr.log")
+    run("icepack", [tool("icepack"), asc.name, bin_out.name], OUT / "icepack.log")
+
+    rep = json.loads(report.read_text())
+    lc = rep["utilization"]["ICESTORM_LC"]
+    io = rep["utilization"]["SB_IO"]
+    lut_pct = 100.0 * lc["used"] / lc["available"]
+    fmax = min(v["achieved"] for v in rep["fmax"].values())
+
+    print()
+    print(f"Bitstream:  {bin_out.relative_to(ROOT)} ({bin_out.stat().st_size} bytes)")
+    print(f"Logic:      {lc['used']} / {lc['available']} LCs ({lut_pct:.1f}%)   target < {TARGET_LUT_PCT:.0f}%")
+    print(f"I/O:        {io['used']} / {io['available']} SB_IO")
+    print(f"Fmax:       {fmax:.1f} MHz (runs at 12 MHz)   target >= {TARGET_FMAX_MHZ:.0f} MHz")
+    ok = lut_pct < TARGET_LUT_PCT and fmax >= TARGET_FMAX_MHZ
+    print("PR-3:       " + ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
