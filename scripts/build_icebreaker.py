@@ -53,6 +53,25 @@ def run(step: str, cmd: list[str], log: Path) -> None:
 
 
 def main() -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description="Build the iCEBreaker bitstream.")
+    ap.add_argument("--generated", metavar="CHIP",
+                    help="use generated/<chip>/<chip>_program.sv instead of the hand-written ROM")
+    args = ap.parse_args()
+
+    global OUT
+    sources = list(SOURCES)
+    defines = ""
+    if args.generated:
+        chip = args.generated.lower()
+        rom = ROOT / "generated" / chip / f"{chip}_program.sv"
+        if not rom.exists():
+            sys.exit(f"{rom} not found: run  python -m gen drivers/{chip}.json")
+        sources[sources.index(RTL / "programs" / "bme280_program.sv")] = rom
+        defines = f"-DSENSOR_PROGRAM={chip}_program "
+        OUT = ROOT / "build" / f"icebreaker_{chip}_generated"
+        print(f"Using generated program ROM: {rom.relative_to(ROOT)}")
+
     OUT.mkdir(parents=True, exist_ok=True)
     json_out = OUT / f"{TOP}.json"
     asc = OUT / f"{TOP}.asc"
@@ -63,9 +82,9 @@ def main() -> int:
     pcf = OUT / PCF.name
     pcf.write_text(PCF.read_text())
 
-    files = " ".join(f'"{p.as_posix()}"' for p in SOURCES)
+    files = " ".join(f'"{p.as_posix()}"' for p in sources)
     run("yosys", [tool("yosys"), "-p",
-                  f"read_verilog -sv {files}; synth_ice40 -top {TOP} -json {json_out.name}"],
+                  f"read_verilog -sv {defines}{files}; synth_ice40 -top {TOP} -json {json_out.name}"],
         OUT / "yosys.log")
     run("nextpnr", [tool("nextpnr-ice40"), "--up5k", "--package", "sg48",
                     "--json", json_out.name, "--pcf", pcf.name, "--asc", asc.name,
