@@ -47,3 +47,59 @@ If steps 1–3 pass but step 4 fails on every address, slow the bus: set
 
 On Windows, flashing needs the WinUSB driver (installed with Zadig) on the
 board's interface 0 only. Leave interface 1 alone: it's the serial port.
+
+# Running on a Terasic DE1-SoC (Cyclone V)
+
+Simulated (`sim/test_de1soc.py`) and synthesized for Cyclone V with Yosys, but
+not yet compiled with Quartus or run on a board. I2C drivers only for now
+(BME280, TMP117, LIS3DH, MCP23017).
+
+## What you need
+
+- The DE1-SoC and its USB cable (for programming)
+- An I2C sensor breakout, 3.3 V
+- A **3.3 V USB-serial adapter** (FTDI or CP2102, about $5-10). The board's own
+  USB-UART port is wired to the ARM processor, not the FPGA.
+- Quartus Prime Lite (free, from Intel) with **Cyclone V** device support
+
+## Check the pins once
+
+Before the first build, compare the pin numbers in `constraints/de1soc.qsf`
+with the DE1-SoC User Manual (CLOCK_50, KEY[0], LEDR[0..1], GPIO_0[0..2]), or
+replace those lines with the ones from the board's official `DE1_SoC.qsf`. The
+port names match Terasic's, so the official lines work as they are.
+
+## Wiring (GPIO_0 header, JP1)
+
+| JP1 pin | Signal | Connect to |
+|---|---|---|
+| 1 | GPIO_0[0] | sensor SCL |
+| 2 | GPIO_0[1] | sensor SDA |
+| 3 | GPIO_0[2] | adapter **RX** |
+| 29 | 3.3 V | sensor VIN / 3V3 |
+| 12 or 30 | GND | sensor GND and adapter GND |
+
+Pin 11 is 5 V: don't use it for the sensor. Leave the adapter's own 5 V/3.3 V
+output pin unconnected.
+
+## Build, program, watch
+
+```powershell
+.\.venv\Scripts\python.exe scripts\build_de1soc.py --program
+```
+
+Add `--generated tmp117` (or another I2C chip) to use a generated driver. If
+`quartus_sh` isn't found, the script writes `build\de1soc\top_de1soc.qpf`: open
+it in Quartus, click Compile, then program `output_files\top_de1soc.sof` with
+the Programmer (the FPGA is the second device in the JTAG chain).
+
+Then read the adapter's COM port:
+
+```powershell
+.\.venv\Scripts\python.exe host\monitor.py COM7
+```
+
+- **LEDR0 blinking:** the bus is active.
+- **LEDR1 on:** the sensor didn't answer. Check wiring, pull-ups and the I2C
+  address in `drivers\<chip>.json` (many BME280 boards use 0x77).
+- **KEY0:** reset.

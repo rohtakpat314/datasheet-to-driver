@@ -10,7 +10,7 @@ and hand-writing SystemVerilog. This tool does it in about two minutes:
 1. **Claude reads the datasheet** and pulls out every register, with a quote from the PDF as proof.
 2. **The tool writes the driver** in SystemVerilog, plus a C header.
 3. **It tests the driver** in simulation against a model of the chip.
-4. **It builds a bitstream** for the iCEBreaker FPGA board.
+4. **It builds a bitstream** for the iCEBreaker FPGA board, or a Quartus project for the DE1-SoC (Cyclone V).
 
 ![d2d build: every step passes in 14 seconds](docs/img/build.png)
 
@@ -90,7 +90,7 @@ bitstream fits in under 10% of the FPGA and meets timing at 50 MHz or faster
 **Not proven yet: real hardware.** The chip models come from the datasheet, so
 anything the datasheet leaves out (pull-up strength, slow edges, chip quirks)
 is only found on a real board. [docs/hardware.md](docs/hardware.md) has the
-wiring and a step-by-step bring-up checklist.
+wiring and a step-by-step bring-up checklist for the iCEBreaker and the DE1-SoC.
 
 **Supported:** 8- and 16-bit registers in either byte order, burst reads of up
 to 255 neighbouring registers per step, fixed delays, and up to 256 steps per
@@ -103,7 +103,7 @@ byte. A spec that needs one of these is rejected with an error, not built wrong.
 ## For developers
 
 ```bash
-pytest d2d extract gen host sim    # 107 tests, no API key needed
+pytest d2d extract gen host sim    # 109 tests, no API key needed
 ```
 
 | Folder | What's in it |
