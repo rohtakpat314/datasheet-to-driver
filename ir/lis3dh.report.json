@@ -1,0 +1,1196 @@
+{
+  "pdf": "lis3dh.pdf",
+  "pages_sent": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+  ],
+  "model": "claude-opus-5-5",
+  "request_id": null,
+  "seconds": 137.3,
+  "usage": {
+    "input_tokens": 120162,
+    "output_tokens": 20126
+  },
+  "quotes": {
+    "exact": 160,
+    "moved": 0,
+    "partial": 0,
+    "missing": 0
+  },
+  "quote_checks": [
+    {
+      "path": "bus",
+      "quote": "bit 0: RW bit. When 0, the data DI(7:0) is written into the device. When 1, the data DO(7:0)",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX",
+      "quote": "STATUS_REG_AUX r 07 000 0111 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.321OR",
+      "quote": "321OR 1, 2 and 3-axis data overrun. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.3OR",
+      "quote": "3OR 3-axis data overrun. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.2OR",
+      "quote": "2OR 2-axis data overrun. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.1OR",
+      "quote": "1OR 1-axis data overrun. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.321DA",
+      "quote": "321DA 1, 2 and 3-axis new data available. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.3DA",
+      "quote": "3DA 3-axis new data available. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.2DA",
+      "quote": "2DA 2 -axis new data available. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG_AUX.1DA",
+      "quote": "1DA 1-axis new data available. Default value: 0",
+      "claimed_page": 33,
+      "found_page": 33,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_ADC1_L",
+      "quote": "OUT_ADC1_L r 08 000 1000 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_ADC1_H",
+      "quote": "OUT_ADC1_H r 09 000 1001 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_ADC2_L",
+      "quote": "OUT_ADC2_L r 0A 000 1010 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_ADC2_H",
+      "quote": "OUT_ADC2_H r 0B 000 1011 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_ADC3_L",
+      "quote": "OUT_ADC3_L r 0C 000 1100 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_ADC3_H",
+      "quote": "OUT_ADC3_H r 0D 000 1101 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "WHO_AM_I",
+      "quote": "WHO_AM_I r 0F 000 1111 00110011 Dummy register",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG0",
+      "quote": "CTRL_REG0 rw 1E 001 1110 00010000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG0.SDO_PU_DISC",
+      "quote": "Disconnect SDO/SA0 pull-up. Default value: 00010000",
+      "claimed_page": 34,
+      "found_page": 34,
+      "status": "exact"
+    },
+    {
+      "path": "TEMP_CFG_REG",
+      "quote": "TEMP_CFG_REG rw 1F 001 1111 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "TEMP_CFG_REG.ADC_EN",
+      "quote": "ADC_EN ADC enable. Default value: 0",
+      "claimed_page": 34,
+      "found_page": 34,
+      "status": "exact"
+    },
+    {
+      "path": "TEMP_CFG_REG.TEMP_EN",
+      "quote": "TEMP_EN Temperature sensor (T) enable. Default value: 0",
+      "claimed_page": 34,
+      "found_page": 34,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG1",
+      "quote": "CTRL_REG1 rw 20 010 0000 00000111",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG1.ODR[3:0]",
+      "quote": "ODR[3:0] Data rate selection. Default value: 0000",
+      "claimed_page": 35,
+      "found_page": 35,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG1.LPen",
+      "quote": "Low-power mode enable. Default value: 0",
+      "claimed_page": 35,
+      "found_page": 35,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG1.Zen",
+      "quote": "Zen Z-axis enable. Default value: 1",
+      "claimed_page": 35,
+      "found_page": 35,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG1.Yen",
+      "quote": "Yen Y-axis enable. Default value: 1",
+      "claimed_page": 35,
+      "found_page": 35,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG1.Xen",
+      "quote": "Xen X-axis enable. Default value: 1",
+      "claimed_page": 35,
+      "found_page": 35,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2",
+      "quote": "CTRL_REG2 rw 21 010 0001 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2.HPM[1:0]",
+      "quote": "HPM[1:0] High-pass filter mode selection. Default value: 00",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2.HPCF[2:1]",
+      "quote": "HPCF[2:1] High-pass filter cutoff frequency selection",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2.FDS",
+      "quote": "Filtered data selection. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2.HPCLICK",
+      "quote": "HPCLICK High-pass filter enabled for CLICK function.",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2.HP_IA2",
+      "quote": "HP_IA2 High-pass filter enabled for AOI function on interrupt 2,",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG2.HP_IA1",
+      "quote": "HP_IA1 High-pass filter enabled for AOI function on interrupt 1,",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3",
+      "quote": "CTRL_REG3 rw 22 010 0010 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_CLICK",
+      "quote": "I1_CLICK Click interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_IA1",
+      "quote": "I1_IA1 IA1 interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_IA2",
+      "quote": "I1_IA2 IA2 interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_ZYXDA",
+      "quote": "I1_ZYXDA ZYXDA interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_321DA",
+      "quote": "I1_321DA 321DA interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_WTM",
+      "quote": "I1_WTM FIFO watermark interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG3.I1_OVERRUN",
+      "quote": "I1_OVERRUN FIFO overrun interrupt on INT1. Default value: 0",
+      "claimed_page": 36,
+      "found_page": 36,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4",
+      "quote": "CTRL_REG4 rw 23 010 0011 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4.BDU",
+      "quote": "BDU Block data update. Default value: 0",
+      "claimed_page": 37,
+      "found_page": 37,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4.BLE",
+      "quote": "BLE Big/little endian data selection. Default value 0.",
+      "claimed_page": 37,
+      "found_page": 37,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4.FS[1:0]",
+      "quote": "FS[1:0] Full-scale selection. default value: 00",
+      "claimed_page": 37,
+      "found_page": 37,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4.HR",
+      "quote": "HR High-resolution output mode: Default value: 0",
+      "claimed_page": 37,
+      "found_page": 37,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4.ST[1:0]",
+      "quote": "ST[1:0] Self-test enable. Default value: 00",
+      "claimed_page": 37,
+      "found_page": 37,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG4.SIM",
+      "quote": "SIM SPI serial interface mode selection. Default value: 0",
+      "claimed_page": 37,
+      "found_page": 37,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5",
+      "quote": "CTRL_REG5 rw 24 010 0100 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5.BOOT",
+      "quote": "BOOT Reboot memory content. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5.FIFO_EN",
+      "quote": "FIFO_EN FIFO enable. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5.LIR_INT1",
+      "quote": "LIR_INT1 Latch interrupt request on INT1_SRC register, with INT1_SRC (31h) register",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5.D4D_INT1",
+      "quote": "D4D_INT1 4D enable: 4D detection is enabled on INT1 when 6D bit on INT1_CFG is set",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5.LIR_INT2",
+      "quote": "LIR_INT2 Latch interrupt request on INT2_SRC (35h) register, with INT2_SRC (35h)",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG5.D4D_INT2",
+      "quote": "D4D_INT2 4D enable: 4D detection is enabled on INT2 pin when 6D bit on INT2_CFG",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6",
+      "quote": "CTRL_REG6 rw 25 010 0101 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6.I2_CLICK",
+      "quote": "I2_CLICK Click interrupt on INT2 pin. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6.I2_IA1",
+      "quote": "I2_IA1 Enable interrupt 1 function on INT2 pin. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6.I2_IA2",
+      "quote": "I2_IA2 Enable interrupt 2 function on INT2 pin. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6.I2_BOOT",
+      "quote": "I2_BOOT Enable boot on INT2 pin. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6.I2_ACT",
+      "quote": "I2_ACT Enable activity interrupt on INT2 pin. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "CTRL_REG6.INT_POLARITY",
+      "quote": "INT_POLARITY INT1 and INT2 pin polarity. Default value: 0",
+      "claimed_page": 38,
+      "found_page": 38,
+      "status": "exact"
+    },
+    {
+      "path": "REFERENCE",
+      "quote": "REFERENCE rw 26 010 0110 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "REFERENCE.Ref[7:0]",
+      "quote": "Ref[7:0] Reference value for Interrupt generation. Default value: 0000 0000",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG",
+      "quote": "STATUS_REG r 27 010 0111 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.ZYXOR",
+      "quote": "ZYXOR X, Y and Z-axis data overrun. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.ZOR",
+      "quote": "ZOR Z-axis data overrun. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.YOR",
+      "quote": "YOR Y-axis data overrun. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.XOR",
+      "quote": "XOR X-axis data overrun. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.ZYXDA",
+      "quote": "ZYXDA X, Y and Z-axis new data available. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.ZDA",
+      "quote": "ZDA Z-axis new data available. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.YDA",
+      "quote": "YDA Y-axis new data available. Default value: 0",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "STATUS_REG.XDA",
+      "quote": "ZYXOR ZOR YOR XOR ZYXDA ZDA YDA XDA",
+      "claimed_page": 39,
+      "found_page": 39,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_X_L",
+      "quote": "OUT_X_L r 28 010 1000 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_X_H",
+      "quote": "OUT_X_H r 29 010 1001 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_Y_L",
+      "quote": "OUT_Y_L r 2A 010 1010 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_Y_H",
+      "quote": "OUT_Y_H r 2B 010 1011 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_Z_L",
+      "quote": "OUT_Z_L r 2C 010 1100 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "OUT_Z_H",
+      "quote": "OUT_Z_H r 2D 010 1101 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_CTRL_REG",
+      "quote": "FIFO_CTRL_REG rw 2E 010 1110 00000000",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_CTRL_REG.FM[1:0]",
+      "quote": "FM[1:0] FIFO mode selection. Default value: 00 (see Table 50)",
+      "claimed_page": 40,
+      "found_page": 40,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_CTRL_REG.TR",
+      "quote": "TR Trigger selection. Default value: 0",
+      "claimed_page": 40,
+      "found_page": 40,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_CTRL_REG.FTH[4:0]",
+      "quote": "FTH[4:0] Default value: 00000",
+      "claimed_page": 40,
+      "found_page": 40,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_SRC_REG",
+      "quote": "FIFO_SRC_REG r 2F 010 1111 Output",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_SRC_REG.WTM",
+      "quote": "WTM WTM bit is set high when FIFO content exceeds watermark level",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_SRC_REG.OVRN_FIFO",
+      "quote": "OVRN_FIFO OVRN bit is set high when FIFO buffer is full",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_SRC_REG.EMPTY",
+      "quote": "EMPTY EMPTY flag is set high when all FIFO samples have been read and FIFO is empty",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "FIFO_SRC_REG.FSS [4:0]",
+      "quote": "FSS [4:0] field always contains the current number of unread samples stored in the",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG",
+      "quote": "INT1_CFG rw 30 011 0000 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.AOI",
+      "quote": "AOI And/Or combination of Interrupt events. Default value: 0",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.6D",
+      "quote": "6D 6 direction detection function enabled. Default value: 0Refer to Table 55",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.ZHIE",
+      "quote": "ZHIE Enable interrupt generation on Z high event or on Direction recognition.",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.ZLIE",
+      "quote": "ZLIE Enable interrupt generation on Z low event or on Direction recognition.",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.YHIE",
+      "quote": "YHIE Enable interrupt generation on Y high event or on Direction recognition.",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.YLIE",
+      "quote": "YLIE Enable interrupt generation on Y low event or on Direction recognition.",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.XHIE",
+      "quote": "XHIE Enable interrupt generation on X high event or on Direction recognition.",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_CFG.XLIE",
+      "quote": "XLIE Enable interrupt generation on X low event or on Direction recognition.",
+      "claimed_page": 41,
+      "found_page": 41,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC",
+      "quote": "INT1_SRC r 31 011 0001 Output",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.IA",
+      "quote": "IA Interrupt active. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.ZH",
+      "quote": "ZH Z high. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.ZL",
+      "quote": "ZL Z low. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.YH",
+      "quote": "YH Y high. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.YL",
+      "quote": "YL Y low. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.XH",
+      "quote": "XH X high. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_SRC.XL",
+      "quote": "XL X low. Default value: 0",
+      "claimed_page": 42,
+      "found_page": 42,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_THS",
+      "quote": "INT1_THS rw 32 011 0010 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_THS.THS[6:0]",
+      "quote": "Interrupt 1 threshold. Default value: 000 0000",
+      "claimed_page": 43,
+      "found_page": 43,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_DURATION",
+      "quote": "INT1_DURATION rw 33 011 0011 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT1_DURATION.D[6:0]",
+      "quote": "D[6:0] Duration value. Default value: 000 0000",
+      "claimed_page": 43,
+      "found_page": 43,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG",
+      "quote": "INT2_CFG rw 34 011 0100 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.AOI",
+      "quote": "AOI AND/OR combination of interrupt events. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.6D",
+      "quote": "6D 6-direction detection function enabled. Default value: 0. Refer to Table 64.",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.ZHIE",
+      "quote": "Enable interrupt generation on Z high event. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.ZLIE",
+      "quote": "Enable interrupt generation on Z low event. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.YHIE",
+      "quote": "Enable interrupt generation on Y high event. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.YLIE",
+      "quote": "Enable interrupt generation on Y low event. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.XHIE",
+      "quote": "Enable interrupt generation on X high event. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_CFG.XLIE",
+      "quote": "Enable interrupt generation on X low event. Default value: 0",
+      "claimed_page": 44,
+      "found_page": 44,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC",
+      "quote": "INT2_SRC r 35 011 0101 Output",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.IA",
+      "quote": "IA Interrupt active. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.ZH",
+      "quote": "ZH Z high. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.ZL",
+      "quote": "ZL Z low. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.YH",
+      "quote": "YH Y high. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.YL",
+      "quote": "YL Y low. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.XH",
+      "quote": "XH X high. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_SRC.XL",
+      "quote": "XL X low. Default value: 0",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_THS",
+      "quote": "INT2_THS rw 36 011 0110 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_THS.THS[6:0]",
+      "quote": "Interrupt 2 threshold. Default value: 000 0000",
+      "claimed_page": 45,
+      "found_page": 45,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_DURATION",
+      "quote": "INT2_DURATION rw 37 011 0111 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "INT2_DURATION.D[6:0]",
+      "quote": "D[6:0] Duration value. Default value: 000 0000",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG",
+      "quote": "CLICK_CFG rw 38 011 1000 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG.ZD",
+      "quote": "ZD Enable interrupt double click on Z-axis. Default value: 0",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG.ZS",
+      "quote": "ZS Enable interrupt single click on Z-axis. Default value: 0",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG.YD",
+      "quote": "YD Enable interrupt double click on Y-axis. Default value: 0",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG.YS",
+      "quote": "YS Enable interrupt single click on Y-axis. Default value: 0",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG.XD",
+      "quote": "XD Enable interrupt double click on X-axis. Default value: 0",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_CFG.XS",
+      "quote": "XS Enable interrupt single click on X-axis. Default value: 0",
+      "claimed_page": 46,
+      "found_page": 46,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC",
+      "quote": "CLICK_SRC r 39 011 1001 Output",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.IA",
+      "quote": "IA Interrupt active. Default value: 0",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.DCLICK",
+      "quote": "DCLICK Double-click enable. Default value: 0",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.SCLICK",
+      "quote": "SCLICK Single-click enable. Default value: 0",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.Sign",
+      "quote": "Sign Click sign.",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.Z",
+      "quote": "Z Z click detection. Default value: 0",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.Y",
+      "quote": "Y Y click detection. Default value: 0",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_SRC.X",
+      "quote": "X X click detection. Default value: 0",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_THS",
+      "quote": "CLICK_THS rw 3A 011 1010 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_THS.LIR_Click",
+      "quote": "If the LIR_Click bit is set, the interrupt is kept high until the CLICK_SRC (39h) register is",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "CLICK_THS.Ths[6:0]",
+      "quote": "Ths[6:0] Click threshold. Default value: 000 0000",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "TIME_LIMIT",
+      "quote": "TIME_LIMIT rw 3B 011 1011 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "TIME_LIMIT.TLI[6:0]",
+      "quote": "TLI[6:0] Click time limit. Default value: 000 0000",
+      "claimed_page": 47,
+      "found_page": 47,
+      "status": "exact"
+    },
+    {
+      "path": "TIME_LATENCY",
+      "quote": "TIME_LATENCY rw 3C 011 1100 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "TIME_LATENCY.TLA[7:0]",
+      "quote": "TLA[7:0] Click time latency. Default value: 0000 0000",
+      "claimed_page": 48,
+      "found_page": 48,
+      "status": "exact"
+    },
+    {
+      "path": "TIME_WINDOW",
+      "quote": "TIME_WINDOW rw 3D 011 1101 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "TIME_WINDOW.TW[7:0]",
+      "quote": "TW[7:0] Click time window",
+      "claimed_page": 48,
+      "found_page": 48,
+      "status": "exact"
+    },
+    {
+      "path": "ACT_THS",
+      "quote": "ACT_THS rw 3E 011 1110 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "ACT_THS.Acth[6:0]",
+      "quote": "Acth[6:0] Sleep-to-wake, return-to-sleep activation threshold in low-power mode",
+      "claimed_page": 48,
+      "found_page": 48,
+      "status": "exact"
+    },
+    {
+      "path": "ACT_DUR",
+      "quote": "ACT_DUR rw 3F 011 1111 00000000",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "ACT_DUR.ActD[7:0]",
+      "quote": "ActD[7:0] Sleep-to-wake, return-to-sleep duration",
+      "claimed_page": 48,
+      "found_page": 48,
+      "status": "exact"
+    }
+  ],
+  "rule_problems": [],
+  "score": {
+    "correct": 189,
+    "total": 189,
+    "accuracy": 1.0,
+    "mismatches": [],
+    "extra_registers": []
+  }
+}
