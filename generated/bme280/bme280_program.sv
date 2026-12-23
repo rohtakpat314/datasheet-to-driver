@@ -5,23 +5,24 @@
 `default_nettype none
 
 module bme280_program (
-    input  wire  [4:0]  pc,
-    output logic [17:0] op
+    input  wire  [7:0]  pc,
+    output logic [26:0] op
 );
 
     localparam logic [1:0] WR = 2'd0, RD = 2'd1, WT = 2'd2, JP = 2'd3;
+    localparam logic       B8 = 1'b0, B16 = 1'b1;  // 8- or 16-bit accesses
 
     always_comb begin
         case (pc)
-            5'd0:    op = {WT, 8'h00, 8'd5};  // power-up settle: 20 ms
-            5'd1:    op = {WR, 8'hF2, 8'h01};  // ctrl_hum: osrs_h=1
-            5'd2:    op = {WR, 8'hF4, 8'h27};  // ctrl_meas: osrs_t=1, osrs_p=1, mode=0b11
-            5'd3:    op = {RD, 8'hD0, 8'd1};  // id (1 byte)
-            5'd4:    op = {RD, 8'h88, 8'd26};  // calib00..calib25 (26 bytes)
-            5'd5:    op = {RD, 8'hE1, 8'd7};  // calib26..calib41 (7 bytes)
-            5'd6:    op = {RD, 8'hF7, 8'd8};  // press_msb..hum_lsb (8 bytes)   <- loop start
-            5'd7:    op = {WT, 8'h00, 8'd250};  // sample period: 1000 ms
-            default: op = {JP, 8'h00, 8'd6};  // repeat loop
+            8'd0:    op = {WT, B8, 8'h00, 16'd5};  // power-up settle: 20 ms
+            8'd1:    op = {WR, B8, 8'hF2, 16'h01};  // ctrl_hum: osrs_h=1
+            8'd2:    op = {WR, B8, 8'hF4, 16'h27};  // ctrl_meas: osrs_t=1, osrs_p=1, mode=0b11
+            8'd3:    op = {RD, B8, 8'hD0, 16'd1};  // id (1 byte)
+            8'd4:    op = {RD, B8, 8'h88, 16'd26};  // calib00..calib25 (26 bytes)
+            8'd5:    op = {RD, B8, 8'hE1, 16'd7};  // calib26..calib41 (7 bytes)
+            8'd6:    op = {RD, B8, 8'hF7, 16'd8};  // press_msb..hum_lsb (8 bytes)   <- loop start
+            8'd7:    op = {WT, B8, 8'h00, 16'd250};  // sample period: 1000 ms
+            default: op = {JP, B8, 8'h00, 16'd6};  // repeat loop
         endcase
     end
 

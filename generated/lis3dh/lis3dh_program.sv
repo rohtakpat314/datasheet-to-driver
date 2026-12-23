@@ -5,19 +5,20 @@
 `default_nettype none
 
 module lis3dh_program (
-    input  wire  [4:0]  pc,
-    output logic [17:0] op
+    input  wire  [7:0]  pc,
+    output logic [26:0] op
 );
 
     localparam logic [1:0] WR = 2'd0, RD = 2'd1, WT = 2'd2, JP = 2'd3;
+    localparam logic       B8 = 1'b0, B16 = 1'b1;  // 8- or 16-bit accesses
 
     always_comb begin
         case (pc)
-            5'd0:    op = {WT, 8'h00, 8'd5};  // power-up settle: 20 ms
-            5'd1:    op = {RD, 8'h0F, 8'd1};  // WHO_AM_I (1 byte)
-            5'd2:    op = {RD, 8'h28, 8'd6};  // OUT_X_L..OUT_Z_H (6 bytes)   <- loop start
-            5'd3:    op = {WT, 8'h00, 8'd25};  // sample period: 100 ms
-            default: op = {JP, 8'h00, 8'd2};  // repeat loop
+            8'd0:    op = {WT, B8, 8'h00, 16'd5};  // power-up settle: 20 ms
+            8'd1:    op = {RD, B8, 8'h0F, 16'd1};  // WHO_AM_I (1 byte)
+            8'd2:    op = {RD, B8, 8'h28, 16'd6};  // OUT_X_L..OUT_Z_H (6 bytes)   <- loop start
+            8'd3:    op = {WT, B8, 8'h00, 16'd25};  // sample period: 100 ms
+            default: op = {JP, B8, 8'h00, 16'd2};  // repeat loop
         endcase
     end
 
