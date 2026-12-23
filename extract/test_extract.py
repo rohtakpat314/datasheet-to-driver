@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import pytest
 
 from extract.extractor import MODEL, ExtractionError, extract_register_map
-from extract.ir import Access, Bus, FieldDef, Protocol, Register, RegisterMap, Source, check_ir
+from extract.ir import Access, Register, RegisterMap, Source, check_ir
 from extract.pdf_pages import Page, candidate_pages
 from extract.provenance import summarize, verify_sources
 from extract.reference import reference_to_ir
