@@ -1,7 +1,11 @@
-// Single-register read/write over I2C.
+// Single-register read/write over I2C, 8- or 16-bit registers.
 //
-// Write: START, DEV+W, REG, DATA, STOP
-// Read:  START, DEV+W, REG, repeated START, DEV+R, DATA (NACK), STOP
+// Write: START, DEV+W, REG, DATA [, DATA], STOP
+// Read:  START, DEV+W, REG, repeated START, DEV+R, DATA [ACK, DATA] (NACK), STOP
+//
+// With wide = 1 the access moves two data bytes in one transaction; the first
+// byte on the bus is wdata[15:8] / rdata[15:8]. With wide = 0 only [7:0] is
+// used and rdata[15:8] reads 0.
 //
 // A missing ACK at any byte sets err, ends the access with a STOP, and pulses
 // ack. This is the register-access port that generated controllers drive.
@@ -18,9 +22,10 @@ module i2c_reg_master #(
 
     input  wire        req,     // one-cycle pulse, accepted when !busy
     input  wire        we,
+    input  wire        wide,    // 1: two data bytes (16-bit register)
     input  wire  [7:0] addr,
-    input  wire  [7:0] wdata,
-    output logic [7:0] rdata,
+    input  wire  [15:0] wdata,
+    output logic [15:0] rdata,
     output logic       ack,     // one-cycle pulse at the end of an access
     output logic       err,     // valid with ack: target did not acknowledge
     output logic       busy,
@@ -50,8 +55,11 @@ module i2c_reg_master #(
 
     logic [3:0] state;
     logic       issued;
-    logic       we_q;
-    logic [7:0] addr_q, wdata_q;
+    logic       we_q, wide_q;
+    logic       second;          // on the second data byte of a wide access
+    logic [7:0] addr_q;
+    logic [15:0] wdata_q;
+    wire        more = wide_q && !second;   // another data byte follows this one
 
     logic       cmd_valid;
     logic [1:0] cmd;
@@ -86,9 +94,9 @@ module i2c_reg_master #(
             S_START, S_RSTART: cmd = CMD_START;
             S_DEVW:   cmd_byte = {DEV_ADDR, 1'b0};
             S_REG:    cmd_byte = addr_q;
-            S_WDATA:  cmd_byte = wdata_q;
+            S_WDATA:  cmd_byte = more ? wdata_q[15:8] : wdata_q[7:0];
             S_DEVR:   cmd_byte = {DEV_ADDR, 1'b1};
-            S_RDATA:  begin cmd = CMD_READ; cmd_nack = 1'b1; end
+            S_RDATA:  begin cmd = CMD_READ; cmd_nack = !more; end  // ACK all but the last byte
             S_STOP:   cmd = CMD_STOP;
             default:  ;
         endcase
@@ -104,13 +112,17 @@ module i2c_reg_master #(
             state   <= S_IDLE;
             issued  <= 1'b0;
             err     <= 1'b0;
-            rdata   <= 8'h00;
+            rdata   <= 16'h0000;
             we_q    <= 1'b0;
+            wide_q  <= 1'b0;
+            second  <= 1'b0;
             addr_q  <= 8'h00;
-            wdata_q <= 8'h00;
+            wdata_q <= 16'h0000;
         end else if (state == S_IDLE) begin
             if (req) begin
                 we_q    <= we;
+                wide_q  <= wide;
+                second  <= 1'b0;
                 addr_q  <= addr;
                 wdata_q <= wdata;
                 err     <= 1'b0;
@@ -127,14 +139,20 @@ module i2c_reg_master #(
                           else begin err <= 1'b1; state <= S_STOP; end
                 S_REG:    if (!eng_rx_ack) begin err <= 1'b1; state <= S_STOP; end
                           else state <= we_q ? S_WDATA : S_RSTART;
-                S_WDATA:  begin
-                              if (!eng_rx_ack) err <= 1'b1;
-                              state <= S_STOP;
-                          end
+                S_WDATA:  if (!eng_rx_ack) begin err <= 1'b1; state <= S_STOP; end
+                          else if (more) second <= 1'b1;     // send the low byte next
+                          else state <= S_STOP;
                 S_RSTART: state <= S_DEVR;
                 S_DEVR:   if (eng_rx_ack) state <= S_RDATA;
                           else begin err <= 1'b1; state <= S_STOP; end
-                S_RDATA:  begin rdata <= eng_rx_byte; state <= S_STOP; end
+                S_RDATA:  if (more) begin
+                              rdata[15:8] <= eng_rx_byte;
+                              second      <= 1'b1;
+                          end else begin
+                              rdata[7:0]  <= eng_rx_byte;
+                              if (!wide_q) rdata[15:8] <= 8'h00;
+                              state       <= S_STOP;
+                          end
                 S_STOP:   begin ack <= 1'b1; state <= S_IDLE; end
                 default:  state <= S_IDLE;
             endcase
