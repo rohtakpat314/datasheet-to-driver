@@ -1,0 +1,16 @@
+{
+  "chip": "MCP23017",
+  "ir": "../ir/mcp23017.json",
+  "bus": "i2c",
+  "i2c_address": "0x20",
+  "startup_ms": 20,
+  "init": [],
+  "loop": [
+    {
+      "read": "GPIOA",
+      "through": "GPIOB"
+    }
+  ],
+  "period_ms": 100,
+  "_todo": "Drafted automatically. Add writes to 'init' to configure the chip, e.g. {\"write\": \"<register>\", \"fields\": {\"<field>\": 1}}. Configurable registers: IODIRA, IODIRB, IPOLA, IPOLB, GPINTENA, GPINTENB, DEFVALA, DEFVALB, INTCONA, INTCONB, IOCON, IOCON ..."
+}
