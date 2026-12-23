@@ -66,7 +66,11 @@ def test_generated_driver(spec):
     """Simulate the checked-in generated driver for each driver spec."""
     import json
     chip = spec.stem
-    bus = json.loads(spec.read_text())["bus"]
+    spec_data = json.loads(spec.read_text())
+    bus = spec_data["bus"]
+    parameters = {}
+    if bus == "i2c" and spec_data.get("i2c_address"):
+        parameters["DEV_ADDR"] = int(spec_data["i2c_address"], 16)
     build_dir = BUILD / f"sim_gen_{chip}"
     common = [RTL / "uart" / "uart_tx.sv", RTL / "core" / "reg_sequencer.sv", GENERATED / chip / f"{chip}_program.sv"]
     if bus == "i2c":
@@ -84,6 +88,7 @@ def test_generated_driver(spec):
         sources=sources,
         hdl_toplevel=top,
         defines=defines,
+        parameters=parameters,
         build_dir=build_dir,
         waves=True,
         always=True,
