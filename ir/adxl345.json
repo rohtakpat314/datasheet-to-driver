@@ -1,0 +1,581 @@
+{
+  "chip": "ADXL345",
+  "vendor": "",
+  "bus": {
+    "protocols": [
+      "i2c",
+      "spi"
+    ],
+    "i2c_addresses": [
+      "0x1D",
+      "0x53"
+    ],
+    "i2c_max_hz": null,
+    "spi_modes": [
+      3
+    ],
+    "spi_max_hz": 5000000,
+    "spi_read_bit": 7,
+    "spi_read_is_one": true,
+    "spi_multibyte_bit": 6,
+    "spi_address_bits": null,
+    "source": {
+      "page": null,
+      "quote": "reference: serial interface"
+    }
+  },
+  "registers": [
+    {
+      "name": "DEVID",
+      "address": "0x00",
+      "width": 8,
+      "access": "ro",
+      "reset": "0xE5",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x00 DEVID reset 0xE5"
+      }
+    },
+    {
+      "name": "THRESH_TAP",
+      "address": "0x1D",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x1D THRESH_TAP reset 0x00"
+      }
+    },
+    {
+      "name": "OFSX",
+      "address": "0x1E",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x1E OFSX reset 0x00"
+      }
+    },
+    {
+      "name": "OFSY",
+      "address": "0x1F",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x1F OFSY reset 0x00"
+      }
+    },
+    {
+      "name": "OFSZ",
+      "address": "0x20",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x20 OFSZ reset 0x00"
+      }
+    },
+    {
+      "name": "DUR",
+      "address": "0x21",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x21 DUR reset 0x00"
+      }
+    },
+    {
+      "name": "Latent",
+      "address": "0x22",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x22 Latent reset 0x00"
+      }
+    },
+    {
+      "name": "Window",
+      "address": "0x23",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x23 Window reset 0x00"
+      }
+    },
+    {
+      "name": "THRESH_ACT",
+      "address": "0x24",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x24 THRESH_ACT reset 0x00"
+      }
+    },
+    {
+      "name": "THRESH_INACT",
+      "address": "0x25",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x25 THRESH_INACT reset 0x00"
+      }
+    },
+    {
+      "name": "TIME_INACT",
+      "address": "0x26",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x26 TIME_INACT reset 0x00"
+      }
+    },
+    {
+      "name": "ACT_INACT_CTL",
+      "address": "0x27",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x27 ACT_INACT_CTL reset 0x00"
+      }
+    },
+    {
+      "name": "THRESH_FF",
+      "address": "0x28",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x28 THRESH_FF reset 0x00"
+      }
+    },
+    {
+      "name": "TIME_FF",
+      "address": "0x29",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x29 TIME_FF reset 0x00"
+      }
+    },
+    {
+      "name": "TAP_AXES",
+      "address": "0x2A",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x2A TAP_AXES reset 0x00"
+      }
+    },
+    {
+      "name": "ACT_TAP_STATUS",
+      "address": "0x2B",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x2B ACT_TAP_STATUS reset 0x00"
+      }
+    },
+    {
+      "name": "BW_RATE",
+      "address": "0x2C",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x0A",
+      "description": "",
+      "fields": [
+        {
+          "name": "LOW_POWER",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: LOW_POWER bits 4:4"
+          }
+        },
+        {
+          "name": "Rate",
+          "msb": 3,
+          "lsb": 0,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Rate bits 3:0"
+          }
+        }
+      ],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x2C BW_RATE reset 0x0A"
+      }
+    },
+    {
+      "name": "POWER_CTL",
+      "address": "0x2D",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [
+        {
+          "name": "Link",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Link bits 5:5"
+          }
+        },
+        {
+          "name": "AUTO_SLEEP",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: AUTO_SLEEP bits 4:4"
+          }
+        },
+        {
+          "name": "Measure",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Measure bits 3:3"
+          }
+        },
+        {
+          "name": "Sleep",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Sleep bits 2:2"
+          }
+        },
+        {
+          "name": "Wakeup",
+          "msb": 1,
+          "lsb": 0,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Wakeup bits 1:0"
+          }
+        }
+      ],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x2D POWER_CTL reset 0x00"
+      }
+    },
+    {
+      "name": "INT_ENABLE",
+      "address": "0x2E",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x2E INT_ENABLE reset 0x00"
+      }
+    },
+    {
+      "name": "INT_MAP",
+      "address": "0x2F",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x2F INT_MAP reset 0x00"
+      }
+    },
+    {
+      "name": "INT_SOURCE",
+      "address": "0x30",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x02",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x30 INT_SOURCE reset 0x02"
+      }
+    },
+    {
+      "name": "DATA_FORMAT",
+      "address": "0x31",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [
+        {
+          "name": "SELF_TEST",
+          "msb": 7,
+          "lsb": 7,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: SELF_TEST bits 7:7"
+          }
+        },
+        {
+          "name": "SPI",
+          "msb": 6,
+          "lsb": 6,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: SPI bits 6:6"
+          }
+        },
+        {
+          "name": "INT_INVERT",
+          "msb": 5,
+          "lsb": 5,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: INT_INVERT bits 5:5"
+          }
+        },
+        {
+          "name": "FULL_RES",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: FULL_RES bits 3:3"
+          }
+        },
+        {
+          "name": "Justify",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Justify bits 2:2"
+          }
+        },
+        {
+          "name": "Range",
+          "msb": 1,
+          "lsb": 0,
+          "access": "rw",
+          "description": "",
+          "values": [],
+          "source": {
+            "page": null,
+            "quote": "reference: Range bits 1:0"
+          }
+        }
+      ],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x31 DATA_FORMAT reset 0x00"
+      }
+    },
+    {
+      "name": "DATAX0",
+      "address": "0x32",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x32 DATAX0 reset 0x00"
+      }
+    },
+    {
+      "name": "DATAX1",
+      "address": "0x33",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x33 DATAX1 reset 0x00"
+      }
+    },
+    {
+      "name": "DATAY0",
+      "address": "0x34",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x34 DATAY0 reset 0x00"
+      }
+    },
+    {
+      "name": "DATAY1",
+      "address": "0x35",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x35 DATAY1 reset 0x00"
+      }
+    },
+    {
+      "name": "DATAZ0",
+      "address": "0x36",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x36 DATAZ0 reset 0x00"
+      }
+    },
+    {
+      "name": "DATAZ1",
+      "address": "0x37",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x37 DATAZ1 reset 0x00"
+      }
+    },
+    {
+      "name": "FIFO_CTL",
+      "address": "0x38",
+      "width": 8,
+      "access": "rw",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x38 FIFO_CTL reset 0x00"
+      }
+    },
+    {
+      "name": "FIFO_STATUS",
+      "address": "0x39",
+      "width": 8,
+      "access": "ro",
+      "reset": "0x00",
+      "description": "",
+      "fields": [],
+      "source": {
+        "page": null,
+        "quote": "reference: 0x39 FIFO_STATUS reset 0x00"
+      }
+    }
+  ],
+  "notes": [
+    "STAND-IN: built from the hand-written reference, not extracted from the datasheet."
+  ]
+}
