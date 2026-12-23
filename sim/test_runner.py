@@ -85,7 +85,7 @@ def test_de1soc_top():
     )
 
 
-def test_de1soc_synthesizes_for_cyclone_v(tmp_path):
+def test_de1soc_synthesizes_for_cyclone_v():
     """Stand-in for Quartus: Yosys maps the DE1-SoC top to Cyclone V cells,
     with the I2C pins as tristate buffers."""
     import subprocess
@@ -97,9 +97,13 @@ def test_de1soc_synthesizes_for_cyclone_v(tmp_path):
         RTL / "i2c" / "i2c_byte_engine.sv", RTL / "i2c" / "i2c_reg_master.sv", RTL / "uart" / "uart_tx.sv",
         RTL / "core" / "reg_sequencer.sv", RTL / "programs" / "bme280_program.sv",
         RTL / "core" / "sensor_system.sv", RTL / "boards" / "de1soc" / "top_de1soc.sv"])
-    stat = tmp_path / "stat.txt"
+    # YoWASP tools only see the working folder (on Linux), so the report goes under build/.
+    (BUILD / "de1soc").mkdir(parents=True, exist_ok=True)
+    stat_rel = "build/de1soc/yosys_stat.txt"
+    stat = ROOT / stat_rel
+    stat.unlink(missing_ok=True)
     r = subprocess.run([str(yosys), "-q", "-p", f"read_verilog -sv {files}; "
-                        f"synth_intel_alm -family cyclonev -top top_de1soc; tee -q -o {stat.as_posix()} stat"],
+                        f"synth_intel_alm -family cyclonev -top top_de1soc; tee -q -o {stat_rel} stat"],
                        cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     text = stat.read_text(encoding="utf-8")
