@@ -12,6 +12,8 @@ and hand-writing Verilog. This tool does it in about two minutes:
 3. **It tests the driver** in simulation against a model of the chip.
 4. **It builds a bitstream** for the iCEBreaker FPGA board.
 
+![d2d build: every step passes in 14 seconds](docs/img/build.png)
+
 ## Does it work?
 
 Tested on 5 sensors from 5 different companies:
@@ -44,6 +46,11 @@ Then run:
 ```
 
 No API key needed for these; the included sensors are already extracted.
+
+The report shows every register next to the datasheet quote it came from, and
+each page number opens the PDF at that page:
+
+![d2d report: ADXL345 register map with verified datasheet quotes](docs/img/report.png)
 
 ## Use your own sensor
 
