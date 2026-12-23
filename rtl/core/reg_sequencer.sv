@@ -55,42 +55,67 @@ module reg_sequencer #(
     localparam logic [2:0] S_ACCESS = 3'd2;
     localparam logic [2:0] S_PRINT  = 3'd3;
     localparam logic [2:0] S_WAIT   = 3'd4;
+    localparam logic [2:0] S_DECODE = 3'd5;
 
     localparam int UW = (WAIT_UNIT > 1) ? $clog2(WAIT_UNIT) : 1;
     localparam logic [UW-1:0] UNIT_M1 = WAIT_UNIT - 1;
 
-    wire [1:0]  opcode  = op[26:25];
-    wire        op_wide = op[24];
-    wire [7:0]  op_addr = op[23:16];
-    wire [15:0] op_arg  = op[15:0];
+    // The program word is registered before it is decoded, so the ROM lookup
+    // and the decode logic sit in different clock cycles (timing).
+    logic [26:0] op_q;
+    wire [1:0]  opcode  = op_q[26:25];
+    wire        op_wide = op_q[24];
+    wire [7:0]  op_addr = op_q[23:16];
+    wire [15:0] op_arg  = op_q[15:0];
 
     logic [2:0]    state;
     logic [15:0]   remaining;  // reads left in a READ op, or wait units left
+    logic          last;       // remaining <= 1: kept as a flag so the print path
+                               // needs no 16-bit compare (timing)
+    logic          zero;       // remaining == 0, likewise for the wait countdown
     logic [UW-1:0] unit_cnt;
     logic [15:0]   value;
     logic          acc_err;
     logic [2:0]    cidx;       // character index in the output line
 
     function automatic logic [7:0] hex(input logic [3:0] n);
-        hex = (n < 4'd10) ? (8'h30 + n) : (8'h41 + n - 4'd10);
+        case (n)                       // a table, not adders (timing)
+            4'h0: hex = "0";  4'h1: hex = "1";  4'h2: hex = "2";  4'h3: hex = "3";
+            4'h4: hex = "4";  4'h5: hex = "5";  4'h6: hex = "6";  4'h7: hex = "7";
+            4'h8: hex = "8";  4'h9: hex = "9";  4'hA: hex = "A";  4'hB: hex = "B";
+            4'hC: hex = "C";  4'hD: hex = "D";  4'hE: hex = "E";  default: hex = "F";
+        endcase
     endfunction
 
-    // Value digits: 2 for an 8-bit access, 4 for a 16-bit one.
-    wire [2:0]  digits  = wide ? 3'd4 : 3'd2;
-    wire [15:0] shifted = value << {(3'd4 - digits) + (cidx - 3'd3), 2'b00};
+    // Value digits: 2 for an 8-bit access, 4 for a 16-bit one. value is
+    // loaded left-aligned and shifted 4 bits per printed digit, so the next
+    // digit is always value[15:12] (no digit-select mux, for timing).
+    wire at_newline = wide ? (cidx == 3'd7) : (cidx == 3'd5);
 
-    // Character for position cidx of the current line.
+    // Character for position cidx of the current line. It is registered so
+    // the UART sees a flop, not this logic (timing); ch_ok holds tx_valid low
+    // for the one cycle after cidx changes while the register catches up.
+    logic [7:0] ch;
+    logic       ch_ok;
     always_comb begin
-        if (cidx == 3'd0)      tx_data = hex(addr[7:4]);
-        else if (cidx == 3'd1) tx_data = hex(addr[3:0]);
-        else if (cidx == 3'd2) tx_data = acc_err ? "!" : (we ? "<" : "=");
-        else if (acc_err || cidx == 3'd3 + digits) tx_data = 8'h0A;
-        else                   tx_data = hex(shifted[15:12]);
+        if (cidx == 3'd0)      ch = hex(addr[7:4]);
+        else if (cidx == 3'd1) ch = hex(addr[3:0]);
+        else if (cidx == 3'd2) ch = acc_err ? "!" : (we ? "<" : "=");
+        else if (acc_err || at_newline) ch = 8'h0A;
+        else                   ch = hex(value[15:12]);
     end
 
-    wire line_end = acc_err ? (cidx == 3'd3) : (cidx == 3'd3 + digits);
+    always_ff @(posedge clk) begin
+        tx_data <= ch;
+        ch_ok   <= !rst && state == S_PRINT && !(tx_valid && tx_ready);
+    end
 
-    assign tx_valid = (state == S_PRINT);
+    // End of line, registered: a handshake only happens with ch_ok high, one
+    // cycle after cidx last changed, so this flop is always current by then.
+    logic line_end;
+    always_ff @(posedge clk) line_end <= acc_err ? (cidx == 3'd3) : at_newline;
+
+    assign tx_valid = (state == S_PRINT) && ch_ok;
 
     always_ff @(posedge clk) begin
         req <= 1'b0;
@@ -103,6 +128,8 @@ module reg_sequencer #(
             addr      <= 8'h00;
             wdata     <= 16'h0000;
             remaining <= 16'h0000;
+            last      <= 1'b1;
+            zero      <= 1'b1;
             unit_cnt  <= '0;
             value     <= 16'h0000;
             acc_err   <= 1'b0;
@@ -112,6 +139,11 @@ module reg_sequencer #(
         end else begin
             case (state)
                 S_FETCH: begin
+                    op_q  <= op;
+                    state <= S_DECODE;
+                end
+
+                S_DECODE: begin
                     case (opcode)
                         OP_WRITE: begin
                             we        <= 1'b1;
@@ -119,6 +151,7 @@ module reg_sequencer #(
                             addr      <= op_addr;
                             wdata     <= op_arg;
                             remaining <= 16'd1;
+                            last      <= 1'b1;
                             state     <= S_ISSUE;
                         end
                         OP_READ: begin
@@ -126,14 +159,19 @@ module reg_sequencer #(
                             wide      <= op_wide;
                             addr      <= op_addr;
                             remaining <= (op_arg[7:0] == 8'd0) ? 16'd1 : {8'h00, op_arg[7:0]};
+                            last      <= op_arg[7:1] == 7'd0;
                             state     <= S_ISSUE;
                         end
                         OP_WAIT: begin
                             remaining <= op_arg;
+                            zero      <= op_arg == 16'd0;
                             unit_cnt  <= UNIT_M1;
                             state     <= S_WAIT;
                         end
-                        default: pc <= op_arg[PC_W-1:0];  // OP_JUMP
+                        default: begin                     // OP_JUMP
+                            pc    <= op_arg[PC_W-1:0];
+                            state <= S_FETCH;
+                        end
                     endcase
                 end
 
@@ -143,7 +181,8 @@ module reg_sequencer #(
                 end
 
                 S_ACCESS: if (ack) begin
-                    value    <= we ? wdata : rdata;
+                    value    <= wide ? (we ? wdata : rdata)
+                                     : {(we ? wdata[7:0] : rdata[7:0]), 8'h00};
                     acc_err  <= err;
                     err_seen <= err_seen | err;
                     activity <= !activity;
@@ -151,11 +190,13 @@ module reg_sequencer #(
                     state    <= S_PRINT;
                 end
 
-                S_PRINT: if (tx_ready) begin
+                S_PRINT: if (tx_valid && tx_ready) begin
                     if (!line_end) begin
                         cidx <= cidx + 3'd1;
-                    end else if (remaining > 16'd1) begin
+                        if (cidx >= 3'd3) value <= {value[11:0], 4'h0};
+                    end else if (!last) begin
                         remaining <= remaining - 16'd1;
+                        last      <= remaining == 16'd2;
                         addr      <= addr + 8'd1;
                         state     <= S_ISSUE;
                     end else begin
@@ -165,12 +206,13 @@ module reg_sequencer #(
                 end
 
                 S_WAIT: begin
-                    if (remaining == 16'd0) begin
+                    if (zero) begin
                         pc    <= pc + 1'b1;
                         state <= S_FETCH;
                     end else if (unit_cnt == '0) begin
                         unit_cnt  <= UNIT_M1;
                         remaining <= remaining - 16'd1;
+                        zero      <= remaining == 16'd1;
                     end else begin
                         unit_cnt <= unit_cnt - 1'b1;
                     end
