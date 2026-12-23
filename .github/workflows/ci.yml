@@ -20,7 +20,12 @@ jobs:
       - name: Setup check
         run: d2d doctor
       - name: "Tests (offline: no API calls, no datasheets needed)"
-        run: pytest extract gen host sim -q
+        run: |
+          set -o pipefail
+          pytest extract gen host sim -q -rfE 2>&1 | tee pytest.log || {
+            grep -E "^(FAILED|ERROR)|Error:|error:" pytest.log | head -20 | sed 's/^/::error::/'
+            exit 1
+          }
       - name: Bitstreams for every generated driver
         run: |
           for spec in drivers/*.json; do
