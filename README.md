@@ -48,10 +48,12 @@ Then run:
 
 No API key needed for these; the included sensors are already extracted.
 
-The report shows every register next to the datasheet quote it came from, and
-each page number opens the PDF at that page:
+The report is one offline page. Pick a register to see its bits, its fields,
+the value the driver writes, and the exact datasheet quote behind each one.
+**Open PDF** jumps to that page. **To check** steps through everything worth a
+second look. Keys: `/` search, `j`/`k` move, `n` next to check.
 
-![d2d report: ADXL345 register map with verified datasheet quotes](docs/img/report.png)
+![d2d report: BME280 ctrl_meas with its bits, driver value and datasheet quote](docs/img/report.png)
 
 ## Use your own sensor
 
@@ -101,7 +103,7 @@ byte. A spec that needs one of these is rejected with an error, not built wrong.
 ## For developers
 
 ```bash
-pytest extract gen host sim    # 100 tests, no API key needed
+pytest d2d extract gen host sim    # 107 tests, no API key needed
 ```
 
 | Folder | What's in it |
