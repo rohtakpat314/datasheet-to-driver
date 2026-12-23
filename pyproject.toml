@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datasheet-to-driver"
+version = "0.1.0"
+description = "Turn a sensor datasheet PDF into a verified FPGA driver: register map, SystemVerilog, C header, simulation and iCE40 bitstream."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "anthropic>=2.25",
+    "pypdf>=7",
+    "cryptography>=3.1",
+    "fonttools",
+    "pydantic>=2",
+    "cocotb>=2.1",
+    "pytest>=8",
+    "pyserial>=3.5",
+    "yowasp-yosys",
+    "yowasp-nextpnr-ice40",
+]
+
+[project.scripts]
+d2d = "d2d.cli:main"
+
+[tool.setuptools]
+packages = ["d2d", "extract", "gen"]
+
+[tool.pytest.ini_options]
+testpaths = ["extract", "gen", "host", "sim"]
