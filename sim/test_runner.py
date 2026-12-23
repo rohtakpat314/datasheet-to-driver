@@ -57,6 +57,55 @@ def test_system():
     )
 
 
+def test_de1soc_top():
+    build_dir = BUILD / "sim_de1soc"
+    runner = get_runner("icarus")
+    runner.build(
+        sources=[
+            RTL / "i2c" / "i2c_byte_engine.sv",
+            RTL / "i2c" / "i2c_reg_master.sv",
+            RTL / "uart" / "uart_tx.sv",
+            RTL / "core" / "reg_sequencer.sv",
+            RTL / "programs" / "bme280_program.sv",
+            RTL / "core" / "sensor_system.sv",
+            RTL / "boards" / "de1soc" / "top_de1soc.sv",
+            SIM / "tb_de1soc.sv",
+        ],
+        hdl_toplevel="tb_de1soc",
+        build_dir=build_dir,
+        waves=True,
+        always=True,
+    )
+    runner.test(
+        hdl_toplevel="tb_de1soc",
+        test_module="test_de1soc",
+        test_dir=SIM,
+        build_dir=build_dir,
+        waves=True,
+    )
+
+
+def test_de1soc_synthesizes_for_cyclone_v(tmp_path):
+    """Stand-in for Quartus: Yosys maps the DE1-SoC top to Cyclone V cells,
+    with the I2C pins as tristate buffers."""
+    import subprocess
+    import sys
+    yosys = Path(sys.executable).parent / ("yowasp-yosys.exe" if sys.platform == "win32" else "yowasp-yosys")
+    if not yosys.exists():
+        pytest.skip("yowasp-yosys not installed")
+    files = " ".join(str(p.relative_to(ROOT).as_posix()) for p in [
+        RTL / "i2c" / "i2c_byte_engine.sv", RTL / "i2c" / "i2c_reg_master.sv", RTL / "uart" / "uart_tx.sv",
+        RTL / "core" / "reg_sequencer.sv", RTL / "programs" / "bme280_program.sv",
+        RTL / "core" / "sensor_system.sv", RTL / "boards" / "de1soc" / "top_de1soc.sv"])
+    stat = tmp_path / "stat.txt"
+    r = subprocess.run([str(yosys), "-q", "-p", f"read_verilog -sv {files}; "
+                        f"synth_intel_alm -family cyclonev -top top_de1soc; tee -q -o {stat.as_posix()} stat"],
+                       cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    text = stat.read_text(encoding="utf-8")
+    assert "MISTRAL_FF" in text and "$_TBUF_" in text
+
+
 GENERATED = ROOT / "generated"
 SPECS = sorted((ROOT / "drivers").glob("*.json"))
 
