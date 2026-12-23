@@ -1,0 +1,316 @@
+{
+  "pdf": "tmp117.pdf",
+  "pages_sent": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    39,
+    40,
+    42,
+    43,
+    44,
+    45,
+    47
+  ],
+  "model": "claude-opus-5-5",
+  "request_id": null,
+  "seconds": 62.5,
+  "usage": {
+    "input_tokens": 104206,
+    "output_tokens": 8243
+  },
+  "quotes": {
+    "exact": 35,
+    "moved": 0,
+    "partial": 0,
+    "missing": 0
+  },
+  "quote_checks": [
+    {
+      "path": "bus",
+      "quote": "1001000x Ground",
+      "claimed_page": 21,
+      "found_page": 21,
+      "status": "exact"
+    },
+    {
+      "path": "Temp_Result",
+      "quote": "00h R 8000h Temp_Result Temperature result register",
+      "claimed_page": 25,
+      "found_page": 25,
+      "status": "exact"
+    },
+    {
+      "path": "Temp_Result.T[15:0]",
+      "quote": "15:0 T[15:0] R 8000h 16-bit, read-only register that stores the most recent",
+      "claimed_page": 26,
+      "found_page": 26,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration",
+      "quote": "Configuration Register (address = 01h) [factory default reset = 0220h]",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.HIGH_Alert",
+      "quote": "15 HIGH_Alert R 0 High Alert flag:",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.LOW_Alert",
+      "quote": "14 LOW_Alert R 0 Low Alert flag:",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.Data_Ready",
+      "quote": "13 Data_Ready R 0 Data ready flag.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.EEPROM_Busy",
+      "quote": "12 EEPROM_Busy R 0 EEPROM busy flag.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.MOD[1:0]",
+      "quote": "11:10 MOD[1:0] R/W 0 Set conversion mode.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.CONV[2:0]",
+      "quote": "9:7 CONV[2:0] R/W 100 Conversion cycle bit.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.AVG[1:0]",
+      "quote": "6:5 AVG[1:0] R/W 01 Conversion averaging modes.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.T/nA",
+      "quote": "4 T/nA R/W 0 Therm/alert mode select.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.POL",
+      "quote": "3 POL R/W 0 ALERT pin polarity bit.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.DR/Alert",
+      "quote": "2 DR/Alert R/W 0 ALERT pin select bit.",
+      "claimed_page": 27,
+      "found_page": 27,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.Soft_Reset",
+      "quote": "1 Soft_Reset R/W 0 Software reset bit.",
+      "claimed_page": 28,
+      "found_page": 28,
+      "status": "exact"
+    },
+    {
+      "path": "Configuration.\u2014",
+      "quote": "0 \u2014 R 0 Not used",
+      "claimed_page": 28,
+      "found_page": 28,
+      "status": "exact"
+    },
+    {
+      "path": "THigh_Limit",
+      "quote": "High Limit Register (address = 02h) [Factory default reset = 6000h]",
+      "claimed_page": 29,
+      "found_page": 29,
+      "status": "exact"
+    },
+    {
+      "path": "THigh_Limit.H[15:0]",
+      "quote": "15:0 H[15:0] R/W 6000h 16-bit, read/write register that stores the high limit for comparison",
+      "claimed_page": 29,
+      "found_page": 29,
+      "status": "exact"
+    },
+    {
+      "path": "TLow_Limit",
+      "quote": "Low Limit Register (address = 03h) [Factory default reset = 8000h]",
+      "claimed_page": 29,
+      "found_page": 29,
+      "status": "exact"
+    },
+    {
+      "path": "TLow_Limit.L[15:0]",
+      "quote": "15:0 L[15:0] R/W 8000h 16-bit, read/write register that stores the low limit for comparison",
+      "claimed_page": 29,
+      "found_page": 29,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM_UL",
+      "quote": "EEPROM Unlock Register (address = 04h) [reset = 0000h]",
+      "claimed_page": 30,
+      "found_page": 30,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM_UL.EUN",
+      "quote": "15 EUN R/W 0 EEPROM unlock.",
+      "claimed_page": 30,
+      "found_page": 30,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM_UL.EEPROM_Busy",
+      "quote": "14 EEPROM_Busy R 0 EEPROM busy.",
+      "claimed_page": 30,
+      "found_page": 30,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM_UL.\u2014",
+      "quote": "13:0 \u2014 R 0 Not used",
+      "claimed_page": 30,
+      "found_page": 30,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM1",
+      "quote": "EEPROM1 Register (address = 05h) [reset = XXXXh]",
+      "claimed_page": 30,
+      "found_page": 30,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM1.D[15:0]",
+      "quote": "15:0 D[15:0] R/W xxxxh This 16-bit register can be used as a scratch pad.",
+      "claimed_page": 30,
+      "found_page": 30,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM2",
+      "quote": "06h R/W xxxxh",
+      "claimed_page": 25,
+      "found_page": 25,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM2.D[15:0]",
+      "quote": "15:0 D[15:0] R/W xxxxh This 16-bit register can be used as a scratch pad.",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "Temp_Offset",
+      "quote": "Temperature Offset Register (address = 07h) [reset = 0000h]",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "Temp_Offset.D[15:0]",
+      "quote": "15:0 D[15:0] R/W 0 Temperature offset data from system calibration.",
+      "claimed_page": 31,
+      "found_page": 31,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM3",
+      "quote": "EEPROM3 Register (address = 08h) [reset = xxxxh]",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "EEPROM3.D[15:0]",
+      "quote": "15:0 D[15:0] R/W xxxxh This 16-bit register is used as a scratch pad.",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "Device_ID",
+      "quote": "Device ID Register (address = 0Fh) [reset = 0117h]",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "Device_ID.Rev[3:0]",
+      "quote": "15:12 Rev[3:0] R 0h Indicates the revision number.",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    },
+    {
+      "path": "Device_ID.DID[11:0]",
+      "quote": "11:0 DID[11:0] R 117h Indicates the device ID.",
+      "claimed_page": 32,
+      "found_page": 32,
+      "status": "exact"
+    }
+  ],
+  "rule_problems": [],
+  "score": {
+    "correct": 66,
+    "total": 66,
+    "accuracy": 1.0,
+    "mismatches": [],
+    "extra_registers": []
+  }
+}

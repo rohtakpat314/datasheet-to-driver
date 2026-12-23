@@ -1,0 +1,585 @@
+{
+  "chip": "TMP117",
+  "vendor": "Texas Instruments",
+  "bus": {
+    "protocols": [
+      "i2c"
+    ],
+    "i2c_addresses": [
+      "0x48",
+      "0x49",
+      "0x4A",
+      "0x4B"
+    ],
+    "i2c_max_hz": 400000,
+    "spi_modes": [],
+    "spi_max_hz": null,
+    "spi_read_bit": null,
+    "spi_read_is_one": null,
+    "spi_multibyte_bit": null,
+    "spi_address_bits": null,
+    "source": {
+      "page": 21,
+      "quote": "1001000x Ground"
+    }
+  },
+  "registers": [
+    {
+      "name": "Temp_Result",
+      "address": "0x00",
+      "width": 16,
+      "access": "ro",
+      "reset": "0x8000",
+      "description": "Temperature result register. 16-bit two's complement, 1 LSB = 7.8125 m°C. Reads -256 °C (8000h) after reset until the first conversion, including averaging, completes.",
+      "fields": [
+        {
+          "name": "T[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "ro",
+          "description": "16-bit, read-only register that stores the most recent temperature conversion results.",
+          "values": [],
+          "source": {
+            "page": 26,
+            "quote": "15:0 T[15:0] R 8000h 16-bit, read-only register that stores the most recent"
+          }
+        }
+      ],
+      "source": {
+        "page": 25,
+        "quote": "00h R 8000h Temp_Result Temperature result register"
+      }
+    },
+    {
+      "name": "Configuration",
+      "address": "0x01",
+      "width": 16,
+      "access": "rw",
+      "reset": "0x0220",
+      "description": "Configuration register. Reset value is loaded from EEPROM (factory setting 0220h).",
+      "fields": [
+        {
+          "name": "HIGH_Alert",
+          "msb": 15,
+          "lsb": 15,
+          "access": "ro",
+          "description": "High Alert flag. Alert mode: set when conversion result is higher than the high limit, cleared on read of configuration register. Therm mode: set when result higher than therm limit, cleared when result lower than hysteresis (low limit).",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "15 HIGH_Alert R 0 High Alert flag:"
+          }
+        },
+        {
+          "name": "LOW_Alert",
+          "msb": 14,
+          "lsb": 14,
+          "access": "ro",
+          "description": "Low Alert flag. Set when conversion result is lower than the low limit; cleared when the configuration register is read. Therm mode: always 0.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "14 LOW_Alert R 0 Low Alert flag:"
+          }
+        },
+        {
+          "name": "Data_Ready",
+          "msb": 13,
+          "lsb": 13,
+          "access": "ro",
+          "description": "Data ready flag. Set at end of conversion when temperature register is updated; cleared when temperature register or configuration register is read.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "13 Data_Ready R 0 Data ready flag."
+          }
+        },
+        {
+          "name": "EEPROM_Busy",
+          "msb": 12,
+          "lsb": 12,
+          "access": "ro",
+          "description": "EEPROM busy flag. Indicates the EEPROM is busy during programming or power-up.",
+          "values": [],
+          "source": {
+            "page": 27,
+            "quote": "12 EEPROM_Busy R 0 EEPROM busy flag."
+          }
+        },
+        {
+          "name": "MOD[1:0]",
+          "msb": 11,
+          "lsb": 10,
+          "access": "rw",
+          "description": "Set conversion mode. MOD1 cannot be stored in EEPROM.",
+          "values": [
+            {
+              "value": "0b00",
+              "meaning": "Continuous conversion (CC)"
+            },
+            {
+              "value": "0b01",
+              "meaning": "Shutdown (SD)"
+            },
+            {
+              "value": "0b10",
+              "meaning": "Continuous conversion (CC), Same as 00 (reads back = 00)"
+            },
+            {
+              "value": "0b11",
+              "meaning": "One-shot conversion (OS)"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "11:10 MOD[1:0] R/W 0 Set conversion mode."
+          }
+        },
+        {
+          "name": "CONV[2:0]",
+          "msb": 9,
+          "lsb": 7,
+          "access": "rw",
+          "description": "Conversion cycle bit. See Table 7-7 for the conversion cycle time in CC mode (depends also on AVG[1:0]).",
+          "values": [
+            {
+              "value": "0b000",
+              "meaning": "15.5 ms / 125 ms / 500 ms / 1 s for AVG = 00/01/10/11"
+            },
+            {
+              "value": "0b001",
+              "meaning": "125 ms / 125 ms / 500 ms / 1 s for AVG = 00/01/10/11"
+            },
+            {
+              "value": "0b010",
+              "meaning": "250 ms / 250 ms / 500 ms / 1 s for AVG = 00/01/10/11"
+            },
+            {
+              "value": "0b011",
+              "meaning": "500 ms / 500 ms / 500 ms / 1 s for AVG = 00/01/10/11"
+            },
+            {
+              "value": "0b100",
+              "meaning": "1 s"
+            },
+            {
+              "value": "0b101",
+              "meaning": "4 s"
+            },
+            {
+              "value": "0b110",
+              "meaning": "8 s"
+            },
+            {
+              "value": "0b111",
+              "meaning": "16 s"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "9:7 CONV[2:0] R/W 100 Conversion cycle bit."
+          }
+        },
+        {
+          "name": "AVG[1:0]",
+          "msb": 6,
+          "lsb": 5,
+          "access": "rw",
+          "description": "Conversion averaging modes. Number of conversion results collected and averaged before updating the temperature register (accumulated average).",
+          "values": [
+            {
+              "value": "0b00",
+              "meaning": "No averaging"
+            },
+            {
+              "value": "0b01",
+              "meaning": "8 Averaged conversions"
+            },
+            {
+              "value": "0b10",
+              "meaning": "32 averaged conversions"
+            },
+            {
+              "value": "0b11",
+              "meaning": "64 averaged conversions"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "6:5 AVG[1:0] R/W 01 Conversion averaging modes."
+          }
+        },
+        {
+          "name": "T/nA",
+          "msb": 4,
+          "lsb": 4,
+          "access": "rw",
+          "description": "Therm/alert mode select.",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Therm mode"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Alert mode"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "4 T/nA R/W 0 Therm/alert mode select."
+          }
+        },
+        {
+          "name": "POL",
+          "msb": 3,
+          "lsb": 3,
+          "access": "rw",
+          "description": "ALERT pin polarity bit.",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "Active high"
+            },
+            {
+              "value": "0b0",
+              "meaning": "Active low"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "3 POL R/W 0 ALERT pin polarity bit."
+          }
+        },
+        {
+          "name": "DR/Alert",
+          "msb": 2,
+          "lsb": 2,
+          "access": "rw",
+          "description": "ALERT pin select bit.",
+          "values": [
+            {
+              "value": "0b1",
+              "meaning": "ALERT pin reflects the status of the data ready flag"
+            },
+            {
+              "value": "0b0",
+              "meaning": "ALERT pin reflects the status of the alert flags"
+            }
+          ],
+          "source": {
+            "page": 27,
+            "quote": "2 DR/Alert R/W 0 ALERT pin select bit."
+          }
+        },
+        {
+          "name": "Soft_Reset",
+          "msb": 1,
+          "lsb": 1,
+          "access": "rw",
+          "description": "Software reset bit. When set to 1 it triggers software reset with a duration of 2 ms. Always reads back 0.",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "1 Soft_Reset R/W 0 Software reset bit."
+          }
+        },
+        {
+          "name": "—",
+          "msb": 0,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Not used",
+          "values": [],
+          "source": {
+            "page": 28,
+            "quote": "0 — R 0 Not used"
+          }
+        }
+      ],
+      "source": {
+        "page": 27,
+        "quote": "Configuration Register (address = 01h) [factory default reset = 0220h]"
+      }
+    },
+    {
+      "name": "THigh_Limit",
+      "address": "0x02",
+      "width": 16,
+      "access": "rw",
+      "reset": "0x6000",
+      "description": "Temperature high limit register. Two's complement, 1 LSB = 7.8125 m°C. Loaded from EEPROM at power-up/general-call reset; factory default 6000h.",
+      "fields": [
+        {
+          "name": "H[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "rw",
+          "description": "16-bit, read/write register that stores the high limit for comparison with the temperature result.",
+          "values": [],
+          "source": {
+            "page": 29,
+            "quote": "15:0 H[15:0] R/W 6000h 16-bit, read/write register that stores the high limit for comparison"
+          }
+        }
+      ],
+      "source": {
+        "page": 29,
+        "quote": "High Limit Register (address = 02h) [Factory default reset = 6000h]"
+      }
+    },
+    {
+      "name": "TLow_Limit",
+      "address": "0x03",
+      "width": 16,
+      "access": "rw",
+      "reset": "0x8000",
+      "description": "Temperature low limit register. Two's complement, 1 LSB = 7.8125 m°C. Loaded from EEPROM at power-up/reset; factory default 8000h.",
+      "fields": [
+        {
+          "name": "L[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "rw",
+          "description": "16-bit, read/write register that stores the low limit for comparison with the temperature result.",
+          "values": [],
+          "source": {
+            "page": 29,
+            "quote": "15:0 L[15:0] R/W 8000h 16-bit, read/write register that stores the low limit for comparison"
+          }
+        }
+      ],
+      "source": {
+        "page": 29,
+        "quote": "Low Limit Register (address = 03h) [Factory default reset = 8000h]"
+      }
+    },
+    {
+      "name": "EEPROM_UL",
+      "address": "0x04",
+      "width": 16,
+      "access": "rw",
+      "reset": "0x0000",
+      "description": "EEPROM unlock register.",
+      "fields": [
+        {
+          "name": "EUN",
+          "msb": 15,
+          "lsb": 15,
+          "access": "rw",
+          "description": "EEPROM unlock. Cleared by general-call reset.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "EEPROM is locked for programming: writes go to registers in digital logic only"
+            },
+            {
+              "value": "0b1",
+              "meaning": "EEPROM unlocked for programming: writes to programmable registers program the respective EEPROM location"
+            }
+          ],
+          "source": {
+            "page": 30,
+            "quote": "15 EUN R/W 0 EEPROM unlock."
+          }
+        },
+        {
+          "name": "EEPROM_Busy",
+          "msb": 14,
+          "lsb": 14,
+          "access": "ro",
+          "description": "EEPROM busy. Mirror of the EEPROM busy flag (bit 12) in the configuration register.",
+          "values": [
+            {
+              "value": "0b0",
+              "meaning": "EEPROM is ready to accept new commands"
+            },
+            {
+              "value": "0b1",
+              "meaning": "EEPROM is busy programming or performing power-up on reset load"
+            }
+          ],
+          "source": {
+            "page": 30,
+            "quote": "14 EEPROM_Busy R 0 EEPROM busy."
+          }
+        },
+        {
+          "name": "—",
+          "msb": 13,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Not used",
+          "values": [],
+          "source": {
+            "page": 30,
+            "quote": "13:0 — R 0 Not used"
+          }
+        }
+      ],
+      "source": {
+        "page": 30,
+        "quote": "EEPROM Unlock Register (address = 04h) [reset = 0000h]"
+      }
+    },
+    {
+      "name": "EEPROM1",
+      "address": "0x05",
+      "width": 16,
+      "access": "rw",
+      "reset": null,
+      "description": "General-purpose scratch pad with corresponding EEPROM location; preprogrammed with unique ID for NIST traceability (do not reprogram). Reset value is xxxxh (device-specific, loaded from EEPROM).",
+      "fields": [
+        {
+          "name": "D[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "rw",
+          "description": "This 16-bit register can be used as a scratch pad. To support NIST traceability do not delete or re-program this register.",
+          "values": [],
+          "source": {
+            "page": 30,
+            "quote": "15:0 D[15:0] R/W xxxxh This 16-bit register can be used as a scratch pad."
+          }
+        }
+      ],
+      "source": {
+        "page": 30,
+        "quote": "EEPROM1 Register (address = 05h) [reset = XXXXh]"
+      }
+    },
+    {
+      "name": "EEPROM2",
+      "address": "0x06",
+      "width": 16,
+      "access": "rw",
+      "reset": null,
+      "description": "General-purpose scratch pad with corresponding EEPROM location; functions the same as EEPROM1. Reset value conflicting in datasheet (see notes).",
+      "fields": [
+        {
+          "name": "D[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "rw",
+          "description": "This 16-bit register can be used as a scratch pad.",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "15:0 D[15:0] R/W xxxxh This 16-bit register can be used as a scratch pad."
+          }
+        }
+      ],
+      "source": {
+        "page": 25,
+        "quote": "06h R/W xxxxh"
+      }
+    },
+    {
+      "name": "Temp_Offset",
+      "address": "0x07",
+      "width": 16,
+      "access": "rw",
+      "reset": "0x0000",
+      "description": "User-defined temperature offset added to the temperature result after linearization. Same format as temperature register (two's complement, 7.8125 m°C/LSB). Stored in EEPROM.",
+      "fields": [
+        {
+          "name": "D[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "rw",
+          "description": "Temperature offset data from system calibration.",
+          "values": [],
+          "source": {
+            "page": 31,
+            "quote": "15:0 D[15:0] R/W 0 Temperature offset data from system calibration."
+          }
+        }
+      ],
+      "source": {
+        "page": 31,
+        "quote": "Temperature Offset Register (address = 07h) [reset = 0000h]"
+      }
+    },
+    {
+      "name": "EEPROM3",
+      "address": "0x08",
+      "width": 16,
+      "access": "rw",
+      "reset": null,
+      "description": "General-purpose scratch pad with corresponding EEPROM location; functions the same as EEPROM1. Reset value is xxxxh (device-specific).",
+      "fields": [
+        {
+          "name": "D[15:0]",
+          "msb": 15,
+          "lsb": 0,
+          "access": "rw",
+          "description": "This 16-bit register is used as a scratch pad. To support NIST traceability, do not delete or re-program this register.",
+          "values": [],
+          "source": {
+            "page": 32,
+            "quote": "15:0 D[15:0] R/W xxxxh This 16-bit register is used as a scratch pad."
+          }
+        }
+      ],
+      "source": {
+        "page": 32,
+        "quote": "EEPROM3 Register (address = 08h) [reset = xxxxh]"
+      }
+    },
+    {
+      "name": "Device_ID",
+      "address": "0x0F",
+      "width": 16,
+      "access": "ro",
+      "reset": "0x0117",
+      "description": "Read-only device ID register.",
+      "fields": [
+        {
+          "name": "Rev[3:0]",
+          "msb": 15,
+          "lsb": 12,
+          "access": "ro",
+          "description": "Indicates the revision number.",
+          "values": [],
+          "source": {
+            "page": 32,
+            "quote": "15:12 Rev[3:0] R 0h Indicates the revision number."
+          }
+        },
+        {
+          "name": "DID[11:0]",
+          "msb": 11,
+          "lsb": 0,
+          "access": "ro",
+          "description": "Indicates the device ID (117h).",
+          "values": [],
+          "source": {
+            "page": 32,
+            "quote": "11:0 DID[11:0] R 117h Indicates the device ID."
+          }
+        }
+      ],
+      "source": {
+        "page": 32,
+        "quote": "Device ID Register (address = 0Fh) [reset = 0117h]"
+      }
+    }
+  ],
+  "notes": [
+    "I2C only (SMBus compatible); no SPI. 7-bit addresses 0x48-0x4B selected by ADD0 tied to GND/V+/SDA/SCL. Fast mode 1 kHz to 400 kHz. Registers are 16-bit, transferred MSB first.",
+    "Register access uses an 8-bit pointer register (reset 00h) written after the address byte; per Figure 7-9 its upper 4 bits must be 0 (P3:P0 select register). The pointer register is not a data register and is not listed in the register map.",
+    "Addresses 0x09-0x0E are not listed in the register map.",
+    "Reset values of Configuration, THigh_Limit, TLow_Limit, Temp_Offset and EEPROM1-3 are loaded from EEPROM; values given are factory defaults and may be reprogrammed.",
+    "EEPROM2: section heading says '[reset = 0000h]' but the register map (Table 7-3) and field table give xxxxh; reset left null.",
+    "EEPROM1/EEPROM3 resets are xxxxh (unique factory ID); left null.",
+    "Text refers to four general-purpose locations 'EEPROM[4:1]', but the register map lists only EEPROM1, EEPROM2, EEPROM3 (48 bits total, consistent with feature list).",
+    "EEPROM3 description says 'do not delete or reprogram the EEPROM[1] register', likely a copy error.",
+    "Configuration bit 2 is named 'DR/Alert' in the register table but 'DR/nAlert_EN' in body text; table name used.",
+    "Soft_Reset (bit 1): register figure shows 'R-0' but field table gives 'R/W'; table value (rw) used. Bit always reads back 0.",
+    "HIGH_Alert/LOW_Alert are cleared by reading the configuration register in alert mode (read-to-clear behavior); Data_Ready is cleared by reading the temperature or configuration register. Modeled as ro.",
+    "MOD1 cannot be stored in EEPROM; one-shot mode cannot be the startup mode.",
+    "Device_ID: Rev[3:0] bits shown as R-x in figure while table gives reset 0h; register reset 0117h per register map.",
+    "Body text states shutdown current 250 nA typical (section 7.4.2) while specs give 0.15 µA typical; not register-related.",
+    "General-call reset: address 0000 000 followed by second byte 0000 0110 resets registers to power-up values. SMBus alert response address 0001 100 is supported. Bus timeout 35 ms typical."
+  ]
+}
