@@ -55,6 +55,8 @@ class DriverSpec(BaseModel):
     ir: str
     bus: Literal["i2c", "spi"]
     i2c_address: Optional[str] = None
+    spi_mode: Optional[int] = Field(None, description="SPI mode 0-3; default: 3 if supported, else the first listed")
+    spi_hz: Optional[int] = Field(None, description="SCLK rate; default: 1 MHz or the datasheet maximum if lower")
     startup_ms: float = 0
     init: list[Step] = Field(default_factory=list)
     loop: list[Step] = Field(default_factory=list)
