@@ -1,0 +1,17 @@
+{
+  "chip": "ADXL345",
+  "ir": "../ir/adxl345.json",
+  "bus": "spi",
+  "spi_hz": 5000000,
+  "startup_ms": 4,
+  "init": [
+    {"read": "DEVID"},
+    {"write": "BW_RATE", "fields": {"Rate": "0b1010"}},
+    {"write": "DATA_FORMAT", "fields": {"FULL_RES": 1, "Range": "0b11"}},
+    {"write": "POWER_CTL", "fields": {"Measure": 1}}
+  ],
+  "loop": [
+    {"read": "DATAX0", "through": "DATAZ1"}
+  ],
+  "period_ms": 100
+}
